@@ -22,23 +22,38 @@
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
   th { font-size: 16px; color: var(--muted); font-weight: normal; }
   td.n { width: 70px; font-weight: bold; }
+  h3 { font-size: 20px; margin: 18px 0 8px; }
+  h3:first-of-type { margin-top: 4px; }
+  .card { scroll-margin-top: 70px; }
+  .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+         background: #0ca678; color: #fff; font-size: 18px; margin-right: 6px; vertical-align: 2px; }
+  .big.alt { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .big { margin: 0 6px 6px 0; }
+  .idx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .idx a { background: var(--panel); border-radius: 12px; padding: 14px 16px; text-decoration: none; color: var(--ink);
+           font-weight: bold; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-bottom: 4px solid #0ca678; }
+  .idx a:hover, .idx a:focus-visible { background: #f1ece3; outline: none; }
+  .idx b { color: #0ca678; margin-right: 4px; }
+  .idx span { display: block; font-weight: normal; font-size: 16px; color: var(--muted); }
+  @media (max-width: 640px) { .idx { grid-template-columns: 1fr; } }
   a { color: var(--accent); }
 </style>
-<script src="menu.js?v=18" defer></script>
+<script src="menu.js?v=19" defer></script>
 </head>
 <body>
 <div class="wrap">
   <h1>GRAFCET</h1>
-  <p class="lead">Automatismos secuenciales con GRAFCET programados con bloques RS (una etapa = un biestable) en LOGO!Soft Comfort. Cada ejercicio tiene su enunciado, su GRAFCET interactivo y las ecuaciones de Set y Reset de cada etapa.</p>
+  <p class="lead">Automatismos secuenciales con GRAFCET programados con bloques RS (una etapa = un biestable) en LOGO!Soft Comfort. Todo el material está en tres apartados: ejemplos resueltos, simulaciones y ejercicios propuestos.</p>
 
-  <section class="card">
-    <h2>Animaciones de los procesos</h2>
-    <p>Las máquinas de los 12 ejercicios en movimiento: los actuadores se mueven, los sensores y finales de carrera se activan solos y el GRAFCET marca en cada momento la etapa activa y la receptividad que se está esperando. Con ciclo automático, selectores y control de velocidad. En los ejercicios propuestos 8, 10, 11 y 12 solo se ve la máquina: el GRAFCET lo dibuja el alumnado. El 9 (simultaneidad) se ve completo, con las dos ramas en paralelo.</p>
-    <p><a class="big" href="grafcet/animaciones.html">Ver las animaciones</a></p>
-  </section>
+  <nav class="idx" aria-label="Apartados de GRAFCET">
+    <a href="#ejemplos"><b>1</b> Ejemplos resueltos <span>Ejercicios 1 a 7</span></a>
+    <a href="#simulaciones"><b>2</b> Simulaciones <span>Animaciones y PIC16F84 en Proteus</span></a>
+    <a href="#propuestas"><b>3</b> Ejercicios propuestos <span>Ejercicios 8 a 12</span></a>
+  </nav>
 
-  <section class="card">
-    <h2>Ejercicios con bloques RS</h2>
+  <section class="card" id="ejemplos">
+    <h2><span class="num">1</span> Ejemplos resueltos</h2>
+    <p>Cada ejercicio tiene su enunciado, su GRAFCET interactivo y las ecuaciones de Set y Reset de cada etapa.</p>
     <table>
       <thead><tr><th>N.º</th><th>Ejercicio</th></tr></thead>
       <tbody>
@@ -54,9 +69,19 @@
     <p style="margin-top:12px"><a href="grafcet/solucionario-grafcet-rs-logosoft.pdf">Solucionario: GRAFCET con bloques RS en LOGO!Soft Comfort (PDF)</a></p>
   </section>
 
-  <section class="card">
-    <h2>Ejercicios propuestos</h2>
-    <p>Fichas para el alumnado: enunciado, dibujo de la máquina, asignación de entradas y salidas, tabla de ecuaciones RS en blanco y espacio para dibujar el GRAFCET. Se pueden imprimir.</p>
+  <section class="card" id="simulaciones">
+    <h2><span class="num">2</span> Simulaciones</h2>
+    <h3>Animaciones de los procesos</h3>
+    <p>Las máquinas de los 12 ejercicios en movimiento: los actuadores se mueven, los sensores y finales de carrera se activan solos y el GRAFCET marca en cada momento la etapa activa y la receptividad que se está esperando. Con ciclo automático, selectores y control de velocidad. En los ejercicios propuestos 8, 10, 11 y 12 solo se ve la máquina: el GRAFCET lo dibuja el alumnado. El 9 (simultaneidad) se ve completo, con las dos ramas en paralelo.</p>
+    <p><a class="big" href="grafcet/animaciones.html">Ver las animaciones</a></p>
+    <h3>GRAFCET en el PIC16F84 con Proteus</h3>
+    <p>Los ejemplos 1 a 7 programados en un microcontrolador PIC16F84A en lugar del LOGO!: programa listo para cargar (.hex), código comentado (.asm), conexiones del PIC y componentes para simularlos en Proteus antes de montarlos.</p>
+    <p><a class="big" href="pic16f84.html">PIC16F84 y Proteus</a> <a class="big alt" href="pic16f84/pic16f84-grafcet.zip" download>Los 7 programas (.zip)</a></p>
+  </section>
+
+  <section class="card" id="propuestas">
+    <h2><span class="num">3</span> Ejercicios propuestos</h2>
+    <p>Fichas para el alumnado: enunciado, dibujo de la máquina, asignación de entradas y salidas, tabla de ecuaciones RS en blanco y espacio para dibujar el GRAFCET. Se pueden imprimir. La máquina de cada uno se puede ver en marcha en las <a href="grafcet/animaciones.html">animaciones</a>.</p>
     <table>
       <thead><tr><th>N.º</th><th>Ejercicio</th></tr></thead>
       <tbody>
