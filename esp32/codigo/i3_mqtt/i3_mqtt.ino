@@ -1,14 +1,15 @@
 // I3 · MQTT: el ESP32 publica una medida y obedece órdenes
-// Necesita la librería «PubSubClient» (Nick O'Leary) y un bróker MQTT en el aula (Mosquitto).
+// Necesita las librerías «PubSubClient» (Nick O'Leary) y «WiFiManager» (tzapu),
+// y un bróker MQTT en el aula (Mosquitto).
 //   Publica  aula/puesto1/pot  -> valor del potenciómetro cada 5 s
 //   Escucha  aula/puesto1/led  -> "ON" u "OFF"
 #include <WiFi.h>
+#include <WiFiManager.h>   // librería «WiFiManager» de tzapu (Administrar bibliotecas)
+#include <Preferences.h>
 #include <PubSubClient.h>
 
-const char* RED    = "NOMBRE_DE_LA_RED";
-const char* CLAVE  = "CONTRASEÑA";
-const char* BROKER = "192.168.1.10";   // IP del ordenador o Raspberry Pi con Mosquitto
-const char* PUESTO = "puesto1";        // cambia el número: cada puesto, sus temas
+char broker[40] = "192.168.1.10";   // IP del bróker: se cambia en el portal
+const char* PUESTO = "puesto1";     // cambia el número: cada puesto, sus temas
 
 const int POT = 34;
 const int LED1 = 23;
@@ -17,6 +18,57 @@ WiFiClient red;
 PubSubClient mqtt(red);
 String temaPot, temaLed;
 unsigned long ultimaPublicacion = 0;
+
+// ---------- WiFi portátil (igual en I1, I2 e I3) ----------
+// La primera vez, o si no encuentra la WiFi guardada, el ESP32 crea la red ESP32-PUESTO1
+// (clave 12345678). Al conectarte con el móvil se abre una página para elegir la WiFi,
+// escribir su clave y la IP del bróker MQTT. Si no se abre sola: http://192.168.11.100
+// Para cambiar algo más tarde: pulsa el botón BOOT en los 3 s después de encender
+// (el LED de la placa parpadea rápido mientras espera).
+const int BOOT = 0;         // botón BOOT de la placa
+const int LED_WIFI = 2;     // LED de la placa: fijo = conectado
+Preferences memoria;        // guarda la IP del bróker aunque se quite la alimentación
+
+void conectarWiFi(const char* clave, const char* etiqueta, char* valor, size_t largo) {
+  pinMode(BOOT, INPUT_PULLUP);
+  pinMode(LED_WIFI, OUTPUT);
+  memoria.begin("aula", false);
+  memoria.getString(clave, valor, largo);       // si no hay nada guardado, deja el valor de fábrica
+
+  WiFiManager wm;
+  WiFiManagerParameter campo(clave, etiqueta, valor, largo - 1);
+  wm.addParameter(&campo);
+  wm.setAPStaticIPConfig(IPAddress(192, 168, 11, 100), IPAddress(192, 168, 11, 100), IPAddress(255, 255, 255, 0));
+
+  Serial.println("Pulsa BOOT en 3 s para cambiar la WiFi o la configuración");
+  bool abrirPortal = false;
+  unsigned long inicio = millis();
+  while (millis() - inicio < 3000) {
+    if (digitalRead(BOOT) == LOW) abrirPortal = true;
+    digitalWrite(LED_WIFI, (millis() / 100) % 2);
+    delay(10);
+  }
+  digitalWrite(LED_WIFI, LOW);
+
+  bool conectado = abrirPortal ? wm.startConfigPortal("ESP32-PUESTO1", "12345678")
+                               : wm.autoConnect("ESP32-PUESTO1", "12345678");
+  if (!conectado) ESP.restart();
+
+  if (strcmp(campo.getValue(), valor) != 0 && strlen(campo.getValue()) > 0) {  // cambiado en el portal
+    strncpy(valor, campo.getValue(), largo - 1);
+    valor[largo - 1] = 0;
+    memoria.putString(clave, valor);
+  }
+  digitalWrite(LED_WIFI, HIGH);
+  Serial.print("Conectado a ");
+  Serial.print(WiFi.SSID());
+  Serial.print(". Mi IP: ");
+  Serial.println(WiFi.localIP());
+  Serial.print(etiqueta);
+  Serial.print(": ");
+  Serial.println(valor);
+}
+// -----------------------------------------------------------
 
 // Se ejecuta cada vez que llega un mensaje de un tema al que estamos suscritos
 void mensaje(char* tema, byte* datos, unsigned int largo) {
@@ -49,11 +101,8 @@ void setup() {
   Serial.begin(115200);
   temaPot = "aula/" + String(PUESTO) + "/pot";
   temaLed = "aula/" + String(PUESTO) + "/led";
-  WiFi.begin(RED, CLAVE);
-  while (WiFi.status() != WL_CONNECTED) delay(300);
-  Serial.print("WiFi OK: ");
-  Serial.println(WiFi.localIP());
-  mqtt.setServer(BROKER, 1883);
+  conectarWiFi("broker", "IP del broker MQTT", broker, sizeof(broker));
+  mqtt.setServer(broker, 1883);
   mqtt.setCallback(mensaje);
 }
 

@@ -4,7 +4,8 @@
 // cámbialas allí y vuelve a generar.
 // Placa: «ESP32 Dev Module». Entradas: pulsador o interruptor entre la patilla y GND.
 // Salidas: LED con resistencia de 220 ohm a GND.
-// El ESP32 crea la red WiFi «ESP32-PUESTO1» (clave 12345678): abre 192.168.4.1 en el móvil.
+// El ESP32 crea la red WiFi «ESP32-PUESTO1» (clave 12345678): abre http://192.168.11.100 en el móvil.
+// No necesita ninguna otra WiFi: funciona en cualquier sitio.
 #include <WiFi.h>
 #include <WebServer.h>
 
@@ -125,6 +126,7 @@ void setup() {
   for (int q = 0; q < N_Q; q++) pinMode(PIN_Q[q], OUTPUT);
   Serial.begin(115200);
   WiFi.softAP(RED_WIFI, CLAVE_WIFI);
+  WiFi.softAPConfig(IPAddress(192, 168, 11, 100), IPAddress(192, 168, 11, 100), IPAddress(255, 255, 255, 0));
   Serial.print("Abre en el móvil: http://");
   Serial.println(WiFi.softAPIP());
   servidor.on("/", []() { servidor.send_P(200, "text/html", PAGINA); });

@@ -255,6 +255,8 @@ def patillaje():
 
 # ---------- esquemas de cada práctica ----------
 AP = ("movil", "Móvil", "red ESP32-PUESTO1")
+PORTAL = [("movil", "Móvil", "elige la WiFi"), ("esp32", "ESP32 (ESPHome)", "punto de acceso 192.168.11.100"), ("router", "WiFi del aula", "web en puesto1.local")]
+PORTAL_F = [("red y clave (portal)", "lista de redes"), ("se conecta", "IP del router")]
 ESQ = {
   "b1": [("2", "placa", "", ""), ("23", "led", "LED1", "rojo")],
   "b2": [("4", "puls", "Pulsador", ""), ("23", "led", "LED1", "rojo")],
@@ -274,19 +276,20 @@ ESQ = {
           ("23", "led", "Q1 · Verde coches", "verde"), ("22", "led", "Q2 · Ámbar coches", "ambar"), ("21", "led", "Q3 · Rojo coches", "rojo"),
           ("19", "led", "Q4 · Verde peatones", "verde"), ("18", "led", "Q5 · Rojo peatones", "rojo")],
   "i1": [("2", "placa", "", ""), ("4", "puls", "Pulsador", ""), ("23", "led", "Estado del Shelly", "azul")],
-  "i2": [("22", "led", "Campana parada", "verde"), ("23", "led", "Campana en marcha", "rojo")],
-  "i3": [("34", "pot", "Potenciómetro", ""), ("23", "led", "LED1 (órdenes)", "rojo")],
+  "i2": [("2", "placa", "", ""), ("22", "led", "Campana parada", "verde"), ("23", "led", "Campana en marcha", "rojo")],
+  "i3": [("2", "placa", "", ""), ("34", "pot", "Potenciómetro", ""), ("23", "led", "LED1 (órdenes)", "rojo")],
 }
 RED = {
-  "e1": ([AP, ("esp32", "ESP32 (ESPHome)", "web en 192.168.4.1")], [("abre la página", "estado del LED y el pulsador")]),
-  "e2": ([AP, ("esp32", "ESP32 (ESPHome)", "web en 192.168.4.1")], [("abre la página", "temperatura y humedad")]),
-  "e3": ([AP, ("esp32", "ESP32 (ESPHome)", "web en 192.168.4.1")], [("tiempo / encender", "estado del relé")]),
+  "e1": (PORTAL, PORTAL_F),
+  "e2": (PORTAL, PORTAL_F),
+  "e3": ([("movil", "Móvil", "elige la WiFi"), ("esp32", "ESP32 (ESPHome)", "punto de acceso 192.168.11.100"), ("router", "WiFi del aula", "web en puesto1.local")],
+         [("red y clave (portal)", "lista de redes"), ("se conecta", "IP del router")]),
   "e4": ([("esp32", "ESP32 del puesto", "ESPHome · api"), ("router", "WiFi del aula", "router"), ("ha", "Home Assistant", "servidor del aula"), ("shelly", "Shelly 1PM", "campana")],
          [("temperatura", "encender\nrelé"), ("", ""), ("encender\ncampana", "consumo")]),
-  "g6": ([AP, ("esp32", "ESP32 (GRAFCET)", "192.168.4.1")], [("entradas simuladas", "etapa activa y salidas")]),
-  "g7": ([AP, ("esp32", "ESP32 (GRAFCET)", "192.168.4.1")], [("entradas simuladas", "etapa activa y salidas")]),
-  "g11": ([AP, ("esp32", "ESP32 (GRAFCET)", "192.168.4.1")], [("entradas simuladas", "etapa activa y salidas")]),
-  "i1": ([("pulsador", "Pulsador", "GPIO4"), ("esp32", "ESP32", "WiFi del aula"), ("router", "Router", "misma red"), ("shelly", "Shelly", "IP fija")],
+  "g6": ([AP, ("esp32", "ESP32 (GRAFCET)", "192.168.11.100")], [("entradas simuladas", "etapa activa y salidas")]),
+  "g7": ([AP, ("esp32", "ESP32 (GRAFCET)", "192.168.11.100")], [("entradas simuladas", "etapa activa y salidas")]),
+  "g11": ([AP, ("esp32", "ESP32 (GRAFCET)", "192.168.11.100")], [("entradas simuladas", "etapa activa y salidas")]),
+  "i1": ([("pulsador", "Pulsador", "GPIO4"), ("esp32", "ESP32", "WiFi elegida en el portal"), ("router", "Router", "misma red"), ("shelly", "Shelly", "IP escrita en el portal")],
          [("pulsación", ""), ("", ""), ("GET /rpc/\nSwitch.Toggle?id=0", '{"was_on":false}')]),
   "i2": ([("esp32", "ESP32", "cada 2 s"), ("router", "Router", "misma red"), ("shelly", "Shelly 1PM", "campana")],
          [("", ""), ("GET /rpc/Switch.GetStatus?id=0", '"apower": 123.4 W')]),
