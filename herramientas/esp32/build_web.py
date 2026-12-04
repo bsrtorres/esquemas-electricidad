@@ -13,6 +13,7 @@ sys.path.insert(0, str(AQUI)); sys.path.insert(0, str(RAIZ / "herramientas" / "s
 from practicas import PRACTICAS, BLOQUES, ARDUINO
 from datos import EJERCICIOS
 from grafcet_esp32 import c_expr
+from esquemas import esquemas_practica, patillaje
 
 MENU_V = "21"
 CODIGO = RAIZ / "esp32" / "codigo"
@@ -61,6 +62,7 @@ CSS = """
   .idx b { color: var(--esp); margin-right: 4px; }
   .idx span { display: block; font-weight: normal; font-size: 16px; color: var(--muted); }
   .note { background: #fff8e6; border-left: 4px solid #ffc83d; padding: 8px 12px; border-radius: 6px; }
+  svg.esq { width: 100%; min-width: 720px; height: auto; display: block; margin: 0 0 12px; }
   .nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   @media (max-width: 760px) { .idx { grid-template-columns: 1fr 1fr; } }
   @media print { .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; } .file button, .nav, .noprint { display: none; }
@@ -119,6 +121,10 @@ def ficha(p, anterior, siguiente):
               f'<h1>{p["id"].upper()} · {E(p["titulo"])}</h1>',
               f'<p class="lead">{p["objetivo"]}</p>']
     partes.append(f'<section class="card"><h2>Material</h2><p>{p["material"]}</p></section>')
+    svgs = esquemas_practica(p["id"], p["titulo"])
+    pie = "Esquema de montaje. Pulsadores e interruptores van a GND (el ESP32 pone la resistencia de pull-up por dentro)."
+    if len(svgs) > 1: pie += " Debajo, cómo se comunican los aparatos por la red."
+    partes.append('<section class="card"><h2>Esquema</h2>' + "".join(f'<div class="tw">{x}</div>' for x in svgs) + f'<p style="color:var(--muted);font-size:16px">{pie}</p></section>')
     filas = "".join(f"<tr><td>{a}</td><td><b>{b}</b></td><td>{c}</td></tr>" for a, b, c in p["conexiones"])
     partes.append(f'<section class="card"><h2>Conexiones</h2><div class="tw"><table><thead><tr><th>Elemento</th><th>Patilla del ESP32</th><th>Notas</th></tr></thead><tbody>{filas}</tbody></table></div>'
                   '<p class="note" style="margin-top:12px">El ESP32 trabaja a <b>3,3 V</b>: nunca se conectan 5 V ni 12 V a un GPIO. Todas las masas (GND) unidas.</p></section>')
@@ -183,7 +189,7 @@ def portada():
 <div class="tw"><table><thead><tr><th>Patillas</th><th>Uso</th></tr></thead><tbody>
 <tr><td>GPIO 4, 13, 14, 16–19, 21–23, 25–27, 32, 33</td><td><b>Libres para entradas y salidas.</b> Son las que usamos en las prácticas.</td></tr>
 <tr><td>GPIO 34, 35, 36 (VP), 39 (VN)</td><td><b>Solo entrada</b> y sin pull-up interna. Buenas para entradas analógicas (ADC1).</td></tr>
-<tr><td>GPIO 0, 2, 12, 15</td><td>Deciden cómo arranca el chip. Se pueden usar con cuidado (GPIO2 es el LED de la placa).</td></tr>
+<tr><td>GPIO 0, 2, 5, 12, 15</td><td>Deciden cómo arranca el chip. Se pueden usar con cuidado (GPIO2 es el LED de la placa).</td></tr>
 <tr><td>GPIO 1 y 3</td><td>TX y RX del USB: los usa el monitor serie.</td></tr>
 <tr><td>GPIO 6 a 11</td><td><b>No usar</b>: están conectadas a la memoria flash.</td></tr>
 <tr><td>ADC2 (GPIO 0, 2, 4, 12–15, 25–27)</td><td>No sirven como entradas analógicas mientras la WiFi está activa.</td></tr>
@@ -202,6 +208,7 @@ def portada():
     cuerpo = f"""<h1>ESP32</h1>
 <p class="lead">Prácticas con la placa ESP32 DevKit: de encender un LED a integrarlo en la domótica del aula. Todas usan las mismas patillas (LED en GPIO23, pulsador en GPIO4) para reutilizar el montaje.</p>
 <nav class="idx" aria-label="Apartados de ESP32">{idx}</nav>
+<section class="card" id="patillas"><h2>Patillas de la placa ESP32 DevKit</h2><p>La placa de 30 patillas que usamos, con el USB abajo. En verde, las que se pueden usar libremente. Las prácticas usan siempre las mismas: LED en D23, pulsador en D4.</p><div class="tw">{patillaje()}</div></section>
 {secs}
 <section class="card"><h2>Descargas</h2><p>Todos los programas (.ino) y ficheros de ESPHome (.yaml) del apartado.</p>
 <p><a class="big" href="esp32/esp32-programas.zip" download>Descargar todo (.zip)</a></p></section>"""
