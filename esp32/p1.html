@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P1 · Panel táctil del taller con 4 botones · Taller de Electricidad y Electrónica</title>
+<style>
+  :root { --bg: #f6f4ef; --panel: #fff; --ink: #1d1d1f; --muted: #5d5d63; --accent: #b4471a; --esp: #c2255c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 19px; line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 32px; margin: 0 0 4px; line-height: 1.2; }
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  h3 { font-size: 20px; margin: 18px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  .kick { color: var(--esp); font-weight: bold; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+  .card { background: var(--panel); border-radius: 12px; padding: 20px; margin-bottom: 20px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); scroll-margin-top: 70px; }
+  .card p { margin: 0 0 12px; }
+  .card > :last-child { margin-bottom: 0; }
+  a { color: var(--accent); }
+  .big { display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--ink); color: #fff;
+         text-decoration: none; font-weight: bold; margin: 0 6px 6px 0; }
+  .big.alt { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { font-size: 16px; color: var(--muted); font-weight: normal; }
+  td.n { width: 64px; font-weight: bold; white-space: nowrap; }
+  td.blank { min-width: 120px; height: 38px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 16px; background: #f1ece3; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1e1f24; color: #e8e6e3; border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+        font-family: Consolas, "Courier New", monospace; font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
+  pre .c { color: #8fbf7f; }
+  .file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .file b { font-family: Consolas, "Courier New", monospace; font-size: 17px; }
+  .file button, .file a.dl { font: inherit; font-size: 16px; padding: 4px 12px; border-radius: 8px; border: 2px solid var(--ink);
+        background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  ol li, ul li { margin-bottom: 8px; }
+  .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+         background: var(--esp); color: #fff; font-size: 18px; margin-right: 6px; vertical-align: 2px; }
+  .idx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .idx a { background: var(--panel); border-radius: 12px; padding: 14px 16px; text-decoration: none; color: var(--ink);
+           font-weight: bold; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-bottom: 4px solid var(--esp); }
+  .idx a:hover, .idx a:focus-visible { background: #f1ece3; outline: none; }
+  .idx b { color: var(--esp); margin-right: 4px; }
+  .idx span { display: block; font-weight: normal; font-size: 16px; color: var(--muted); }
+  .note { background: #fff8e6; border-left: 4px solid #ffc83d; padding: 8px 12px; border-radius: 6px; }
+  svg.esq { width: 100%; min-width: 720px; height: auto; display: block; margin: 0 0 12px; }
+  .nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .idx { grid-template-columns: 1fr 1fr; } }
+  @media print { .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; } .file button, .nav, .noprint { display: none; }
+                 pre { background: #fff; color: #000; border: 1px solid #ccc; white-space: pre-wrap; } pre .c { color: #555; } }
+</style>
+<script src="../menu.js?v=22" defer></script>
+</head>
+<body>
+<div class="wrap">
+<div class="kick">ESP32 · 5. Pantalla táctil</div>
+<h1>P1 · Panel táctil del taller con 4 botones</h1>
+<p class="lead">Crear con ESPHome y LVGL la pantalla de un panel de mando, como los de la industria: barra con WiFi y hora, y cuatro botones grandes que encienden salidas reales y se ven también en la web.</p>
+<section class="card"><h2>Material</h2><p>Waveshare ESP32-S3-Touch-LCD-4.3B (pantalla táctil de 4,3" y 800 × 480), cable USB-C. Para las salidas: fuente de 24 V CC y dos relés de 24 V con diodo 1N4007.</p></section>
+<section class="card"><h2>Esquema</h2><div class="tw"><svg class="esq" viewBox="-10 0 1100 545" role="img" aria-label="Así se ve la pantalla del panel con sus 4 botones" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Segoe UI, Arial, sans-serif"><defs><linearGradient id="fp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1726"/><stop offset="1" stop-color="#1A2C4A"/></linearGradient><linearGradient id="bo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2A3D"/><stop offset="1" stop-color="#162131"/></linearGradient><linearGradient id="bn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB020"/><stop offset="1" stop-color="#F08C00"/></linearGradient></defs><rect x="118" y="2" width="844" height="516" rx="22" fill="#20242c" stroke="#0b0d11" stroke-width="3"/><rect x="140" y="20" width="800" height="480" fill="url(#fp)"/><rect x="140" y="20" width="800" height="64" fill="#0A1220" opacity=".85"/><text x="164" y="61" font-size="24" font-weight="bold" fill="#FFC83D">⚡ Taller de Electricidad</text><text x="610" y="59" font-size="16" text-anchor="middle" fill="#9FB3CF">WiFi 192.168.1.57</text><text x="916" y="63" font-size="28" text-anchor="end" fill="#E8EEF7">17:20</text><rect x="160" y="104" width="370" height="178" rx="22" fill="url(#bn)" stroke="#FFD166" stroke-width="2"/><text x="345" y="192" font-size="52" text-anchor="middle" fill="#1D1D1F">⚡</text><text x="345" y="244" font-size="28" text-anchor="middle" fill="#1D1D1F" font-weight="bold">Luz</text><rect x="550" y="104" width="370" height="178" rx="22" fill="url(#bo)" stroke="#2F4260" stroke-width="2"/><text x="735" y="192" font-size="52" text-anchor="middle" fill="#E8EEF7">⟳</text><text x="735" y="244" font-size="28" text-anchor="middle" fill="#E8EEF7" font-weight="bold">Campana</text><rect x="160" y="302" width="370" height="178" rx="22" fill="url(#bo)" stroke="#2F4260" stroke-width="2"/><text x="345" y="390" font-size="52" text-anchor="middle" fill="#E8EEF7">⏻</text><text x="345" y="442" font-size="28" text-anchor="middle" fill="#E8EEF7" font-weight="bold">Tomas</text><rect x="550" y="302" width="370" height="178" rx="22" fill="url(#bo)" stroke="#2F4260" stroke-width="2"/><text x="735" y="390" font-size="52" text-anchor="middle" fill="#E8EEF7">🔔</text><text x="735" y="442" font-size="28" text-anchor="middle" fill="#E8EEF7" font-weight="bold">Alarma</text><text x="540" y="536" font-size="13" text-anchor="middle" fill="#5d5d63">Pulsado (naranja) = encendido. El botón Luz está encendido en el dibujo.</text></svg></div><div class="tw"><svg class="esq" viewBox="-10 0 1100 405" role="img" aria-label="Cableado de las salidas DO0 y DO1 a dos relés de 24 V" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Segoe UI, Arial, sans-serif"><rect x="20" y="40" width="300" height="300" rx="16" fill="#20242c" stroke="#0b0d11" stroke-width="2"/><rect x="40" y="60" width="260" height="150" rx="4" fill="#1A2C4A" stroke="#0b0d11" stroke-width="2"/><text x="170" y="145" font-size="18" text-anchor="middle" fill="#FFC83D" font-weight="bold">ESP32-S3 4.3B</text><text x="170" y="170" font-size="13" text-anchor="middle" fill="#9FB3CF">pantalla 800 × 480</text><rect x="300" y="229" width="34" height="22" rx="3" fill="#2b8a3e" stroke="#1b5e20" stroke-width="2"/><text x="290" y="245" font-size="13" text-anchor="end" fill="#ffffff" font-weight="bold">DO0</text><rect x="300" y="259" width="34" height="22" rx="3" fill="#2b8a3e" stroke="#1b5e20" stroke-width="2"/><text x="290" y="275" font-size="13" text-anchor="end" fill="#ffffff" font-weight="bold">DO1</text><rect x="300" y="289" width="34" height="22" rx="3" fill="#2b8a3e" stroke="#1b5e20" stroke-width="2"/><text x="290" y="305" font-size="13" text-anchor="end" fill="#ffffff" font-weight="bold">GND</text><text x="170" y="330" font-size="12" text-anchor="middle" fill="#ced4da">bornas de salidas</text><rect x="860" y="60" width="170" height="90" rx="10" fill="#fff4e6" stroke="#1d1d1f" stroke-width="2"/><text x="945" y="98" font-size="15" text-anchor="middle" fill="#1d1d1f" font-weight="bold">Fuente 24 V CC</text><text x="945" y="122" font-size="12" text-anchor="middle" fill="#5d5d63">(7–36 V)</text><line x1="900" y1="150" x2="900" y2="175" stroke="#c92a2a" stroke-width="2.5"/><text x="908" y="168" font-size="13" text-anchor="start" fill="#c92a2a" font-weight="bold">+24 V</text><line x1="990" y1="150" x2="990" y2="330" stroke="#1d1d1f" stroke-width="2.5"/><text x="998" y="168" font-size="13" text-anchor="start" fill="#1d1d1f" font-weight="bold">0 V</text><line x1="560" y1="175" x2="900" y2="175" stroke="#c92a2a" stroke-width="2.5"/><line x1="560" y1="175" x2="560" y2="185" stroke="#c92a2a" stroke-width="2.5"/><line x1="760" y1="175" x2="760" y2="185" stroke="#c92a2a" stroke-width="2.5"/><rect x="530" y="185" width="60" height="70" rx="6" fill="#e7f5ff" stroke="#1d1d1f" stroke-width="2"/><text x="560" y="215" font-size="13" text-anchor="middle" fill="#1d1d1f" font-weight="bold">Relé</text><text x="560" y="233" font-size="12" text-anchor="middle" fill="#5d5d63">24 V</text><polygon points="604,196 616,196 610,206" fill="#1d1d1f"/><line x1="604" y1="206" x2="616" y2="206" stroke="#1d1d1f" stroke-width="2.5"/><line x1="610" y1="190" x2="610" y2="196" stroke="#1d1d1f" stroke-width="1.5"/><line x1="610" y1="206" x2="610" y2="250" stroke="#1d1d1f" stroke-width="1.5"/><line x1="590" y1="190" x2="610" y2="190" stroke="#1d1d1f" stroke-width="1.5"/><line x1="590" y1="250" x2="610" y2="250" stroke="#1d1d1f" stroke-width="1.5"/><text x="620" y="203" font-size="11" text-anchor="start" fill="#5d5d63">1N4007</text><line x1="560" y1="255" x2="560" y2="240" stroke="#1d1d1f" stroke-width="2.5"/><line x1="334" y1="240" x2="560" y2="240" stroke="#1d1d1f" stroke-width="2.5"/><text x="550" y="290" font-size="1" text-anchor="start" fill="#1d1d1f"></text><rect x="730" y="185" width="60" height="70" rx="6" fill="#e7f5ff" stroke="#1d1d1f" stroke-width="2"/><text x="760" y="215" font-size="13" text-anchor="middle" fill="#1d1d1f" font-weight="bold">Relé</text><text x="760" y="233" font-size="12" text-anchor="middle" fill="#5d5d63">24 V</text><polygon points="804,196 816,196 810,206" fill="#1d1d1f"/><line x1="804" y1="206" x2="816" y2="206" stroke="#1d1d1f" stroke-width="2.5"/><line x1="810" y1="190" x2="810" y2="196" stroke="#1d1d1f" stroke-width="1.5"/><line x1="810" y1="206" x2="810" y2="250" stroke="#1d1d1f" stroke-width="1.5"/><line x1="790" y1="190" x2="810" y2="190" stroke="#1d1d1f" stroke-width="1.5"/><line x1="790" y1="250" x2="810" y2="250" stroke="#1d1d1f" stroke-width="1.5"/><text x="820" y="203" font-size="11" text-anchor="start" fill="#5d5d63">1N4007</text><line x1="760" y1="255" x2="760" y2="270" stroke="#1d1d1f" stroke-width="2.5"/><line x1="334" y1="270" x2="760" y2="270" stroke="#1d1d1f" stroke-width="2.5"/><text x="750" y="290" font-size="1" text-anchor="start" fill="#1d1d1f"></text><text x="560" y="160" font-size="14" text-anchor="middle" fill="#1d1d1f" font-weight="bold">Luz</text><text x="760" y="160" font-size="14" text-anchor="middle" fill="#1d1d1f" font-weight="bold">Campana</text><line x1="334" y1="300" x2="990" y2="300" stroke="#1d1d1f" stroke-width="2.5"/><line x1="990" y1="300" x2="990" y2="330" stroke="#1d1d1f" stroke-width="2.5"/><text x="620" y="372" font-size="13" text-anchor="middle" fill="#5d5d63">DO0 y DO1 son salidas aisladas en drenador abierto: cierran el circuito a GND. Máximo 36 V y 450 mA por canal.</text><text x="620" y="392" font-size="13" text-anchor="middle" fill="#5d5d63">Comprueba la serigrafía de las bornas en el esquema de Waveshare antes de cablear.</text></svg></div><div class="tw"><svg class="esq" viewBox="-10 0 1100 150" role="img" aria-label="Esquema de red: Panel táctil del taller con 4 botones" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Segoe UI, Arial, sans-serif"><rect x="20.0" y="22" width="200" height="110" rx="12" fill="#fff" stroke="#ced4da" stroke-width="2"/><g transform="translate(120.0 52)"><rect x="-10" y="-17" width="20" height="34" rx="4" fill="#495057"/><rect x="-7" y="-12" width="14" height="22" fill="#a5d8ff"/></g><text x="120.0" y="94" font-size="16" font-weight="bold" text-anchor="middle">Móvil</text><text x="120.0" y="114" font-size="13" text-anchor="middle" fill="#5d5d63">elige la WiFi</text><rect x="440.0" y="22" width="200" height="110" rx="12" fill="#fff" stroke="#ced4da" stroke-width="2"/><g transform="translate(540.0 52)"><rect x="-16" y="-12" width="32" height="24" rx="3" fill="#1f3354"/><rect x="-10" y="-8" width="20" height="10" fill="#c9ced6"/></g><text x="540.0" y="94" font-size="16" font-weight="bold" text-anchor="middle">Panel 4.3B</text><text x="540.0" y="114" font-size="13" text-anchor="middle" fill="#5d5d63">punto de acceso 192.168.11.100</text><rect x="860.0" y="22" width="200" height="110" rx="12" fill="#fff" stroke="#ced4da" stroke-width="2"/><g transform="translate(960.0 52)"><rect x="-18" y="-2" width="36" height="14" rx="3" fill="#495057"/><path d="M-9 -6a13 13 0 0 1 18 0M-14 -11a20 20 0 0 1 28 0" stroke="#495057" stroke-width="2.5" fill="none"/></g><text x="960.0" y="94" font-size="16" font-weight="bold" text-anchor="middle">WiFi del aula</text><text x="960.0" y="114" font-size="13" text-anchor="middle" fill="#5d5d63">web en panel-taller.local</text><line x1="226.0" y1="62" x2="426.0" y2="62" stroke="#c2255c" stroke-width="2.5"/><polygon points="434.0,62 424.0,57 424.0,67" fill="#c2255c"/><text x="330.0" y="54" font-size="13" text-anchor="middle" fill="#c2255c" font-weight="bold">red y clave (portal)</text><line x1="234.0" y1="88" x2="434.0" y2="88" stroke="#1c7ed6" stroke-width="2.5"/><polygon points="226.0,88 236.0,83 236.0,93" fill="#1c7ed6"/><text x="330.0" y="106" font-size="13" text-anchor="middle" fill="#1c7ed6" font-weight="bold">lista de redes</text><line x1="646.0" y1="62" x2="846.0" y2="62" stroke="#c2255c" stroke-width="2.5"/><polygon points="854.0,62 844.0,57 844.0,67" fill="#c2255c"/><text x="750.0" y="54" font-size="13" text-anchor="middle" fill="#c2255c" font-weight="bold">se conecta</text><line x1="654.0" y1="88" x2="854.0" y2="88" stroke="#1c7ed6" stroke-width="2.5"/><polygon points="646.0,88 656.0,83 656.0,93" fill="#1c7ed6"/><text x="750.0" y="106" font-size="13" text-anchor="middle" fill="#1c7ed6" font-weight="bold">IP del router</text></svg></div><p style="color:var(--muted);font-size:16px">Arriba, cómo se ve la pantalla (dibujo aproximado). En medio, el cableado de las salidas. Abajo, la red.</p></section>
+<section class="card"><h2>Conexiones</h2><div class="tw"><table><thead><tr><th>Elemento</th><th>Patilla del ESP32</th><th>Notas</th></tr></thead><tbody><tr><td>USB-C</td><td><b>alimentación y carga del programa</b></td><td>5 V</td></tr><tr><td>Entrada de alimentación</td><td><b>bornas de 7–36 V CC</b></td><td>opcional: con 24 V del cuadro</td></tr><tr><td>DO0 · botón Luz</td><td><b>borna DO0</b></td><td>bobina del relé entre +24 V y DO0</td></tr><tr><td>DO1 · botón Campana</td><td><b>borna DO1</b></td><td>bobina del relé entre +24 V y DO1</td></tr><tr><td>Botones Tomas y Alarma</td><td><b>solo en la pantalla y la web</b></td><td>para automatizaciones</td></tr></tbody></table></div><p class="note" style="margin-top:12px">El ESP32 trabaja a <b>3,3 V</b>: nunca se conectan 5 V ni 12 V a un GPIO. Todas las masas (GND) unidas.</p></section>
+<section class="card"><h2>Montaje</h2><ol><li>Cargar <code>p1_panel_4_botones.yaml</code> por USB-C: <code>esphome run p1_panel_4_botones.yaml</code>. Si no aparece el puerto, mantener pulsado <b>BOOT</b> mientras se conecta el cable.</li><li>La primera compilación tarda bastante (LVGL es grande). Al terminar, la pantalla muestra los 4 botones.</li><li>Conectar el móvil a la red <b>PANEL-TALLER</b> (clave 12345678) y elegir la WiFi del aula. Si no se abre la página sola: <b>http://192.168.11.100</b>.</li><li>Ya conectada, la barra superior muestra la IP y la hora, y la página está en <b>http://panel-taller.local</b>.</li><li>Probar los botones en la pantalla y en la web: los dos lados se actualizan a la vez.</li><li>Para mover cargas reales, cablear los relés de 24 V a DO0 y DO1 como en el esquema.</li></ol></section>
+<section class="card"><h2>Programa</h2><p>Ficheros de ESPHome.</p><div class="file"><b>p1_panel_4_botones.yaml</b> <a class="dl" href="codigo/p1_panel_4_botones.yaml" download>Descargar</a> <button data-copy="code0">Copiar</button></div><pre id="code0"><span class="c"># P1 · Panel táctil del taller: pantalla con 4 botones</span>
+<span class="c"># Placa: Waveshare ESP32-S3-Touch-LCD-4.3B (pantalla 800 x 480, táctil GT911, expansor CH422G).</span>
+<span class="c"># Botones: Luz -&gt; salida aislada DO0 · Campana -&gt; salida aislada DO1 · Tomas y Alarma -&gt; en la web</span>
+<span class="c"># (y en Home Assistant si se añade «api:»), listos para automatizaciones.</span>
+<span class="c">#</span>
+<span class="c"># WiFi (igual que en las demás fichas, para llevar la pantalla a cualquier sitio):</span>
+<span class="c"># - Sin WiFi configurada crea la red PANEL-TALLER (clave 12345678). Al conectarte con el móvil</span>
+<span class="c">#   se abre una página para elegir tu WiFi. Si no se abre sola: http://192.168.11.100</span>
+<span class="c"># - Ya conectada, su página está en http://panel-taller.local y la pantalla muestra su IP y la hora.</span>
+esphome:
+  name: panel-taller
+  friendly_name: Panel del taller
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+
+wifi:
+  ap:
+    ssid: &quot;PANEL-TALLER&quot;
+    password: &quot;12345678&quot;
+    manual_ip:
+      static_ip: 192.168.11.100
+      gateway: 192.168.11.100
+      subnet: 255.255.255.0
+    ap_timeout: 1min
+  on_disconnect:
+    - lvgl.label.update:
+        id: estado_wifi
+        text: &quot;\uF1EB  Sin WiFi: red PANEL-TALLER&quot;
+
+captive_portal:
+
+web_server:
+  port: 80
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      id: ip_wifi
+      name: &quot;IP&quot;
+      on_value:                  <span class="c"># cuando el router le da la IP, la muestra en la barra</span>
+        - lvgl.label.update:
+            id: estado_wifi
+            text:
+              format: &quot;\uF1EB  %s&quot;
+              args: [&#x27;x.c_str()&#x27;]
+
+time:
+  - platform: sntp
+    id: hora
+    timezone: Europe/Madrid
+
+<span class="c"># ---------- Hardware de la placa ----------</span>
+i2c:
+  sda: GPIO8
+  scl: GPIO9
+  id: bus_i2c
+
+ch422g:
+  - id: expansor
+
+display:
+  - platform: mipi_rgb
+    model: ESP32-S3-TOUCH-LCD-4.3   <span class="c"># misma pantalla y patillas que la 4.3B</span>
+    id: pantalla
+    update_interval: never
+    auto_clear_enabled: false
+
+touchscreen:
+  - platform: gt911
+    id: tactil
+    display: pantalla
+    interrupt_pin: GPIO4
+    reset_pin:
+      ch422g: expansor
+      number: 1
+
+<span class="c"># ---------- Salidas ----------</span>
+<span class="c"># DO0 y DO1: salidas aisladas en drenador abierto, de 5 a 36 V y 450 mA como máximo por canal.</span>
+switch:
+  - platform: gpio
+    id: luz
+    name: &quot;Luz&quot;
+    pin:
+      ch422g: expansor
+      number: 8                   <span class="c"># OD0 = DO0</span>
+    on_turn_on:
+      - lvgl.widget.update: { id: btn_luz, state: { checked: true } }
+    on_turn_off:
+      - lvgl.widget.update: { id: btn_luz, state: { checked: false } }
+  - platform: gpio
+    id: campana
+    name: &quot;Campana&quot;
+    pin:
+      ch422g: expansor
+      number: 9                   <span class="c"># OD1 = DO1</span>
+    on_turn_on:
+      - lvgl.widget.update: { id: btn_campana, state: { checked: true } }
+    on_turn_off:
+      - lvgl.widget.update: { id: btn_campana, state: { checked: false } }
+  - platform: template
+    id: tomas
+    name: &quot;Tomas&quot;
+    optimistic: true
+    on_turn_on:
+      - lvgl.widget.update: { id: btn_tomas, state: { checked: true } }
+    on_turn_off:
+      - lvgl.widget.update: { id: btn_tomas, state: { checked: false } }
+  - platform: template
+    id: alarma
+    name: &quot;Alarma&quot;
+    optimistic: true
+    on_turn_on:
+      - lvgl.widget.update: { id: btn_alarma, state: { checked: true } }
+    on_turn_off:
+      - lvgl.widget.update: { id: btn_alarma, state: { checked: false } }
+
+<span class="c"># Actualiza la hora de la barra superior cada 10 s</span>
+interval:
+  - interval: 10s
+    then:
+      - if:
+          condition:
+            time.has_time:
+              id: hora
+          then:
+            - lvgl.label.update:
+                id: reloj
+                text: !lambda &#x27;return id(hora).now().strftime(&quot;%H:%M&quot;);&#x27;
+
+<span class="c"># ---------- Pantalla (LVGL) ----------</span>
+lvgl:
+  displays: pantalla
+  touchscreens: tactil
+  buffer_size: 25%
+  theme:
+    button:
+      bg_color: 0x1E2A3D
+      bg_grad_color: 0x162131
+      bg_grad_dir: VER
+      border_color: 0x2F4260
+      border_width: 2
+      radius: 22
+      shadow_color: 0x000000
+      shadow_width: 24
+      shadow_opa: 40%
+      text_color: 0xE8EEF7
+      checked:
+        bg_color: 0xFFB020
+        bg_grad_color: 0xF08C00
+        border_color: 0xFFD166
+        text_color: 0x1D1D1F
+      pressed:
+        transform_zoom: 0.96
+
+  style_definitions:
+    - id: texto_boton
+      text_font: montserrat_28
+    - id: icono_boton
+      text_font: montserrat_48
+
+  pages:
+    - id: inicio
+      bg_color: 0x0E1726
+      bg_grad_color: 0x1A2C4A
+      bg_grad_dir: VER
+      pad_all: 0
+      widgets:
+        <span class="c"># Barra superior: título, WiFi y hora</span>
+        - obj:
+            id: barra
+            align: TOP_MID
+            width: 100%
+            height: 64
+            bg_color: 0x0A1220
+            bg_opa: 80%
+            border_width: 0
+            radius: 0
+            pad_left: 24
+            pad_right: 24
+            widgets:
+              - label:
+                  align: LEFT_MID
+                  text: &quot;\uF0E7  Taller de Electricidad&quot;
+                  text_font: montserrat_24
+                  text_color: 0xFFC83D
+              - label:
+                  id: estado_wifi
+                  align: CENTER
+                  x: 70
+                  text: &quot;\uF1EB  Conectando...&quot;
+                  text_font: montserrat_16
+                  text_color: 0x9FB3CF
+              - label:
+                  id: reloj
+                  align: RIGHT_MID
+                  text: &quot;--:--&quot;
+                  text_font: montserrat_28
+                  text_color: 0xE8EEF7
+
+        <span class="c"># Cuadrícula de 2 x 2 botones</span>
+        - obj:
+            align: BOTTOM_MID
+            y: -20
+            width: 760
+            height: 376
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 0
+            layout:
+              type: GRID
+              pad_row: 20
+              pad_column: 20
+              grid_columns: [FR(1), FR(1)]
+              grid_rows: [FR(1), FR(1)]
+            widgets:
+              - button:
+                  id: btn_luz
+                  checkable: true
+                  grid_cell_column_pos: 0
+                  grid_cell_row_pos: 0
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
+                  on_value:
+                    - switch.control: { id: luz, state: !lambda &#x27;return x;&#x27; }
+                  widgets:
+                    - label: { align: CENTER, y: -22, text: &quot;\uF0E7&quot;, styles: icono_boton }
+                    - label: { align: CENTER, y: 40, text: &quot;Luz&quot;, styles: texto_boton }
+              - button:
+                  id: btn_campana
+                  checkable: true
+                  grid_cell_column_pos: 1
+                  grid_cell_row_pos: 0
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
+                  on_value:
+                    - switch.control: { id: campana, state: !lambda &#x27;return x;&#x27; }
+                  widgets:
+                    - label: { align: CENTER, y: -22, text: &quot;\uF021&quot;, styles: icono_boton }
+                    - label: { align: CENTER, y: 40, text: &quot;Campana&quot;, styles: texto_boton }
+              - button:
+                  id: btn_tomas
+                  checkable: true
+                  grid_cell_column_pos: 0
+                  grid_cell_row_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
+                  on_value:
+                    - switch.control: { id: tomas, state: !lambda &#x27;return x;&#x27; }
+                  widgets:
+                    - label: { align: CENTER, y: -22, text: &quot;\uF011&quot;, styles: icono_boton }
+                    - label: { align: CENTER, y: 40, text: &quot;Tomas&quot;, styles: texto_boton }
+              - button:
+                  id: btn_alarma
+                  checkable: true
+                  grid_cell_column_pos: 1
+                  grid_cell_row_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
+                  on_value:
+                    - switch.control: { id: alarma, state: !lambda &#x27;return x;&#x27; }
+                  widgets:
+                    - label: { align: CENTER, y: -22, text: &quot;\uF0F3&quot;, styles: icono_boton }
+                    - label: { align: CENTER, y: 40, text: &quot;Alarma&quot;, styles: texto_boton }
+</pre></section>
+<section class="card"><h2>Cómo funciona</h2><ul><li><b>LVGL</b> es la librería gráfica: la pantalla se describe con <b>widgets</b> (<code>obj</code>, <code>label</code>, <code>button</code>) dentro de una página.</li><li>Los botones son <code>checkable</code>: cada toque los deja pulsados (naranja) o sueltos. El estilo <code>checked</code> del tema da el color de encendido.</li><li><code>on_value</code> del botón manda sobre el <code>switch</code>, y el <code>switch</code> actualiza el botón con <code>lvgl.widget.update</code>. Así, si se enciende desde la web, el botón de la pantalla también cambia.</li><li>La cuadrícula (<code>layout: GRID</code>) reparte los 4 botones en 2 × 2 sin calcular posiciones a mano.</li><li>La pantalla, el táctil y las salidas DO0 y DO1 van a través del expansor <b>CH422G</b> por I2C (GPIO8 y GPIO9).</li><li>Los iconos son símbolos de la fuente Montserrat de LVGL: <code>\uF0E7</code> (rayo), <code>\uF021</code> (girar), <code>\uF011</code> (encendido) y <code>\uF0F3</code> (campana).</li></ul></section>
+<section class="card"><h2>Hoja de resultados</h2><div class="tw"><table><thead><tr><th>Comprobación</th><th>Resultado</th></tr></thead><tbody><tr><td>IP que muestra la barra</td><td class="blank"></td></tr><tr><td>¿Cambia el botón al encender desde la web?</td><td class="blank"></td></tr><tr><td>Tensión en DO0 con Luz apagada / encendida</td><td class="blank"></td></tr><tr><td>¿Se activa el relé de DO1 con Campana?</td><td class="blank"></td></tr><tr><td>Tiempo de la primera compilación</td><td class="blank"></td></tr></tbody></table></div></section>
+<section class="card"><h2>Preguntas</h2><ol><li>Cambia el color de los botones encendidos a verde. ¿Qué líneas del tema has tocado?</li><li>Añade un quinto botón «Persiana». ¿Qué tienes que cambiar en la cuadrícula?</li><li>¿Por qué las salidas DO0 y DO1 son «aisladas»? ¿Qué ventaja tiene en un cuadro de 24 V?</li></ol></section>
+<div class="nav noprint"><a href="i3.html">← I3 · MQTT: publicar medidas y recibir órdenes</a><span></span></div>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText)
+    .then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); });
+}));
+</script>
+</body>
+</html>

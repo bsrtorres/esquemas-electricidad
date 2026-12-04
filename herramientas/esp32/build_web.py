@@ -15,7 +15,7 @@ from datos import EJERCICIOS
 from grafcet_esp32 import c_expr
 from esquemas import esquemas_practica, patillaje
 
-MENU_V = "21"
+MENU_V = "22"
 CODIGO = RAIZ / "esp32" / "codigo"
 E = html.escape
 
@@ -124,6 +124,7 @@ def ficha(p, anterior, siguiente):
     svgs = esquemas_practica(p["id"], p["titulo"])
     pie = "Esquema de montaje. Pulsadores e interruptores van a GND (el ESP32 pone la resistencia de pull-up por dentro)."
     if len(svgs) > 1: pie += " Debajo, cómo se comunican los aparatos por la red."
+    if p["id"].startswith("p"): pie = "Arriba, cómo se ve la pantalla (dibujo aproximado). En medio, el cableado de las salidas. Abajo, la red."
     partes.append('<section class="card"><h2>Esquema</h2>' + "".join(f'<div class="tw">{x}</div>' for x in svgs) + f'<p style="color:var(--muted);font-size:16px">{pie}</p></section>')
     filas = "".join(f"<tr><td>{a}</td><td><b>{b}</b></td><td>{c}</td></tr>" for a, b, c in p["conexiones"])
     partes.append(f'<section class="card"><h2>Conexiones</h2><div class="tw"><table><thead><tr><th>Elemento</th><th>Patilla del ESP32</th><th>Notas</th></tr></thead><tbody>{filas}</tbody></table></div>'
@@ -201,6 +202,8 @@ def portada():
       "grafcet": f"""<p>Los GRAFCET de la sección <a href="grafcet.html">GRAFCET</a> en el ESP32, con <b>las mismas ecuaciones RS</b> que en LOGO!Soft: un biestable por etapa con prioridad al Reset. Cada programa crea su red WiFi y una página en 192.168.11.100 que muestra en el móvil la etapa activa y permite simular las entradas.</p>
 <div class="tw">{tabla(por_bloque['grafcet'])}</div>
 <p style="margin-top:12px">El resto de ejercicios se hacen igual: copiar las ecuaciones del <a href="grafcet/solucionario-grafcet-rs-logosoft.pdf">solucionario</a> en la función <code>grafcet()</code>. Para comparar, los mismos GRAFCET en el <a href="pic16f84.html">PIC16F84</a>.</p>""",
+      "pantalla": f"""<p>Paneles con la <b>Waveshare ESP32-S3-Touch-LCD-4.3B</b>: pantalla táctil de 4,3" (800 × 480), entradas y salidas aisladas de 5–36 V, RS485 y CAN. Se programa con ESPHome y su componente LVGL, como las fichas de ESPHome.</p>
+<div class="tw">{tabla(por_bloque['pantalla'])}</div>""",
       "iot": f"""<p>El ESP32 se comunica con la instalación del aula: órdenes y medidas de los Shelly por su API local, y MQTT para que muchos dispositivos hablen a la vez. La WiFi y las IP se eligen desde el móvil (portal en la red ESP32-PUESTO1), así la placa sirve en cualquier aula sin reprogramarla. Enlaza con el <a href="ecosistema-domotico.html">ecosistema domótico</a>.</p>
 <div class="tw">{tabla(por_bloque['iot'])}</div>""",
     }

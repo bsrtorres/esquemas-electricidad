@@ -1,0 +1,274 @@
+# P1 · Panel táctil del taller: pantalla con 4 botones
+# Placa: Waveshare ESP32-S3-Touch-LCD-4.3B (pantalla 800 x 480, táctil GT911, expansor CH422G).
+# Botones: Luz -> salida aislada DO0 · Campana -> salida aislada DO1 · Tomas y Alarma -> en la web
+# (y en Home Assistant si se añade «api:»), listos para automatizaciones.
+#
+# WiFi (igual que en las demás fichas, para llevar la pantalla a cualquier sitio):
+# - Sin WiFi configurada crea la red PANEL-TALLER (clave 12345678). Al conectarte con el móvil
+#   se abre una página para elegir tu WiFi. Si no se abre sola: http://192.168.11.100
+# - Ya conectada, su página está en http://panel-taller.local y la pantalla muestra su IP y la hora.
+esphome:
+  name: panel-taller
+  friendly_name: Panel del taller
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+
+wifi:
+  ap:
+    ssid: "PANEL-TALLER"
+    password: "12345678"
+    manual_ip:
+      static_ip: 192.168.11.100
+      gateway: 192.168.11.100
+      subnet: 255.255.255.0
+    ap_timeout: 1min
+  on_disconnect:
+    - lvgl.label.update:
+        id: estado_wifi
+        text: "\uF1EB  Sin WiFi: red PANEL-TALLER"
+
+captive_portal:
+
+web_server:
+  port: 80
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      id: ip_wifi
+      name: "IP"
+      on_value:                  # cuando el router le da la IP, la muestra en la barra
+        - lvgl.label.update:
+            id: estado_wifi
+            text:
+              format: "\uF1EB  %s"
+              args: ['x.c_str()']
+
+time:
+  - platform: sntp
+    id: hora
+    timezone: Europe/Madrid
+
+# ---------- Hardware de la placa ----------
+i2c:
+  sda: GPIO8
+  scl: GPIO9
+  id: bus_i2c
+
+ch422g:
+  - id: expansor
+
+display:
+  - platform: mipi_rgb
+    model: ESP32-S3-TOUCH-LCD-4.3   # misma pantalla y patillas que la 4.3B
+    id: pantalla
+    update_interval: never
+    auto_clear_enabled: false
+
+touchscreen:
+  - platform: gt911
+    id: tactil
+    display: pantalla
+    interrupt_pin: GPIO4
+    reset_pin:
+      ch422g: expansor
+      number: 1
+
+# ---------- Salidas ----------
+# DO0 y DO1: salidas aisladas en drenador abierto, de 5 a 36 V y 450 mA como máximo por canal.
+switch:
+  - platform: gpio
+    id: luz
+    name: "Luz"
+    pin:
+      ch422g: expansor
+      number: 8                   # OD0 = DO0
+    on_turn_on:
+      - lvgl.widget.update: { id: btn_luz, state: { checked: true } }
+    on_turn_off:
+      - lvgl.widget.update: { id: btn_luz, state: { checked: false } }
+  - platform: gpio
+    id: campana
+    name: "Campana"
+    pin:
+      ch422g: expansor
+      number: 9                   # OD1 = DO1
+    on_turn_on:
+      - lvgl.widget.update: { id: btn_campana, state: { checked: true } }
+    on_turn_off:
+      - lvgl.widget.update: { id: btn_campana, state: { checked: false } }
+  - platform: template
+    id: tomas
+    name: "Tomas"
+    optimistic: true
+    on_turn_on:
+      - lvgl.widget.update: { id: btn_tomas, state: { checked: true } }
+    on_turn_off:
+      - lvgl.widget.update: { id: btn_tomas, state: { checked: false } }
+  - platform: template
+    id: alarma
+    name: "Alarma"
+    optimistic: true
+    on_turn_on:
+      - lvgl.widget.update: { id: btn_alarma, state: { checked: true } }
+    on_turn_off:
+      - lvgl.widget.update: { id: btn_alarma, state: { checked: false } }
+
+# Actualiza la hora de la barra superior cada 10 s
+interval:
+  - interval: 10s
+    then:
+      - if:
+          condition:
+            time.has_time:
+              id: hora
+          then:
+            - lvgl.label.update:
+                id: reloj
+                text: !lambda 'return id(hora).now().strftime("%H:%M");'
+
+# ---------- Pantalla (LVGL) ----------
+lvgl:
+  displays: pantalla
+  touchscreens: tactil
+  buffer_size: 25%
+  theme:
+    button:
+      bg_color: 0x1E2A3D
+      bg_grad_color: 0x162131
+      bg_grad_dir: VER
+      border_color: 0x2F4260
+      border_width: 2
+      radius: 22
+      shadow_color: 0x000000
+      shadow_width: 24
+      shadow_opa: 40%
+      text_color: 0xE8EEF7
+      checked:
+        bg_color: 0xFFB020
+        bg_grad_color: 0xF08C00
+        border_color: 0xFFD166
+        text_color: 0x1D1D1F
+      pressed:
+        transform_zoom: 0.96
+
+  style_definitions:
+    - id: texto_boton
+      text_font: montserrat_28
+    - id: icono_boton
+      text_font: montserrat_48
+
+  pages:
+    - id: inicio
+      bg_color: 0x0E1726
+      bg_grad_color: 0x1A2C4A
+      bg_grad_dir: VER
+      pad_all: 0
+      widgets:
+        # Barra superior: título, WiFi y hora
+        - obj:
+            id: barra
+            align: TOP_MID
+            width: 100%
+            height: 64
+            bg_color: 0x0A1220
+            bg_opa: 80%
+            border_width: 0
+            radius: 0
+            pad_left: 24
+            pad_right: 24
+            widgets:
+              - label:
+                  align: LEFT_MID
+                  text: "\uF0E7  Taller de Electricidad"
+                  text_font: montserrat_24
+                  text_color: 0xFFC83D
+              - label:
+                  id: estado_wifi
+                  align: CENTER
+                  x: 70
+                  text: "\uF1EB  Conectando..."
+                  text_font: montserrat_16
+                  text_color: 0x9FB3CF
+              - label:
+                  id: reloj
+                  align: RIGHT_MID
+                  text: "--:--"
+                  text_font: montserrat_28
+                  text_color: 0xE8EEF7
+
+        # Cuadrícula de 2 x 2 botones
+        - obj:
+            align: BOTTOM_MID
+            y: -20
+            width: 760
+            height: 376
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 0
+            layout:
+              type: GRID
+              pad_row: 20
+              pad_column: 20
+              grid_columns: [FR(1), FR(1)]
+              grid_rows: [FR(1), FR(1)]
+            widgets:
+              - button:
+                  id: btn_luz
+                  checkable: true
+                  grid_cell_column_pos: 0
+                  grid_cell_row_pos: 0
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
+                  on_value:
+                    - switch.control: { id: luz, state: !lambda 'return x;' }
+                  widgets:
+                    - label: { align: CENTER, y: -22, text: "\uF0E7", styles: icono_boton }
+                    - label: { align: CENTER, y: 40, text: "Luz", styles: texto_boton }
+              - button:
+                  id: btn_campana
+                  checkable: true
+                  grid_cell_column_pos: 1
+                  grid_cell_row_pos: 0
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
+                  on_value:
+                    - switch.control: { id: campana, state: !lambda 'return x;' }
+                  widgets:
+                    - label: { align: CENTER, y: -22, text: "\uF021", styles: icono_boton }
+                    - label: { align: CENTER, y: 40, text: "Campana", styles: texto_boton }
+              - button:
+                  id: btn_tomas
+                  checkable: true
+                  grid_cell_column_pos: 0
+                  grid_cell_row_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
+                  on_value:
+                    - switch.control: { id: tomas, state: !lambda 'return x;' }
+                  widgets:
+                    - label: { align: CENTER, y: -22, text: "\uF011", styles: icono_boton }
+                    - label: { align: CENTER, y: 40, text: "Tomas", styles: texto_boton }
+              - button:
+                  id: btn_alarma
+                  checkable: true
+                  grid_cell_column_pos: 1
+                  grid_cell_row_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
+                  on_value:
+                    - switch.control: { id: alarma, state: !lambda 'return x;' }
+                  widgets:
+                    - label: { align: CENTER, y: -22, text: "\uF0F3", styles: icono_boton }
+                    - label: { align: CENTER, y: 40, text: "Alarma", styles: texto_boton }
