@@ -8,6 +8,7 @@ BLOQUES = [
     ("esphome", "2", "ESPHome", "Sin programar: configuración en YAML"),
     ("grafcet", "3", "GRAFCET en el ESP32", "Las ecuaciones RS del LOGO!, en C++"),
     ("iot", "4", "Domótica e IoT", "Shelly y MQTT"),
+    ("pantalla", "5", "Pantalla táctil", "ESP32-S3 Touch LCD 4.3B"),
 ]
 
 ARDUINO = "Arduino IDE con el paquete «esp32» de Espressif (versión 3.x). Placa: «ESP32 Dev Module»."
@@ -274,5 +275,31 @@ PRACTICAS = [
    "hoja_cols": ["Prueba", "Resultado"],
    "hoja": ["Mensajes que ve mosquitto_sub (3 ejemplos)", "¿Enciende el LED con ON?", "¿Apaga con OFF?", "¿Qué pasa con «on» en minúsculas?", "Mensajes de otros puestos con aula/#"],
    "preguntas": ["¿Qué ventaja tiene MQTT frente a preguntar a cada dispositivo por HTTP (como en I2)?", "Si dos puestos usan el mismo nombre de puesto, ¿qué pasa? ¿Y con el mismo identificador de cliente?", "Haz que el ESP32 publique «PULSADO» en <code>aula/puesto1/pulsador</code> cada vez que se pulse el pulsador de B2."],
+  },
+  # ---------------------------------------------------------------- 5 · PANTALLA TÁCTIL
+  {"id": "p1", "bloque": "pantalla", "titulo": "Panel táctil del taller con 4 botones",
+   "objetivo": "Crear con ESPHome y LVGL la pantalla de un panel de mando, como los de la industria: barra con WiFi y hora, y cuatro botones grandes que encienden salidas reales y se ven también en la web.",
+   "material": "Waveshare ESP32-S3-Touch-LCD-4.3B (pantalla táctil de 4,3\" y 800 × 480), cable USB-C. Para las salidas: fuente de 24 V CC y dos relés de 24 V con diodo 1N4007.",
+   "conexiones": [("USB-C", "alimentación y carga del programa", "5 V"), ("Entrada de alimentación", "bornas de 7–36 V CC", "opcional: con 24 V del cuadro"),
+                  ("DO0 · botón Luz", "borna DO0", "bobina del relé entre +24 V y DO0"), ("DO1 · botón Campana", "borna DO1", "bobina del relé entre +24 V y DO1"),
+                  ("Botones Tomas y Alarma", "solo en la pantalla y la web", "para automatizaciones")],
+   "montaje": [
+     "Cargar <code>p1_panel_4_botones.yaml</code> por USB-C: <code>esphome run p1_panel_4_botones.yaml</code>. Si no aparece el puerto, mantener pulsado <b>BOOT</b> mientras se conecta el cable.",
+     "La primera compilación tarda bastante (LVGL es grande). Al terminar, la pantalla muestra los 4 botones.",
+     "Conectar el móvil a la red <b>PANEL-TALLER</b> (clave 12345678) y elegir la WiFi del aula. Si no se abre la página sola: <b>http://192.168.11.100</b>.",
+     "Ya conectada, la barra superior muestra la IP y la hora, y la página está en <b>http://panel-taller.local</b>.",
+     "Probar los botones en la pantalla y en la web: los dos lados se actualizan a la vez.",
+     "Para mover cargas reales, cablear los relés de 24 V a DO0 y DO1 como en el esquema."],
+   "codigo": ["p1_panel_4_botones.yaml"],
+   "funciona": [
+     "<b>LVGL</b> es la librería gráfica: la pantalla se describe con <b>widgets</b> (<code>obj</code>, <code>label</code>, <code>button</code>) dentro de una página.",
+     "Los botones son <code>checkable</code>: cada toque los deja pulsados (naranja) o sueltos. El estilo <code>checked</code> del tema da el color de encendido.",
+     "<code>on_value</code> del botón manda sobre el <code>switch</code>, y el <code>switch</code> actualiza el botón con <code>lvgl.widget.update</code>. Así, si se enciende desde la web, el botón de la pantalla también cambia.",
+     "La cuadrícula (<code>layout: GRID</code>) reparte los 4 botones en 2 × 2 sin calcular posiciones a mano.",
+     "La pantalla, el táctil y las salidas DO0 y DO1 van a través del expansor <b>CH422G</b> por I2C (GPIO8 y GPIO9).",
+     "Los iconos son símbolos de la fuente Montserrat de LVGL: <code>\\uF0E7</code> (rayo), <code>\\uF021</code> (girar), <code>\\uF011</code> (encendido) y <code>\\uF0F3</code> (campana)."],
+   "hoja_cols": ["Comprobación", "Resultado"],
+   "hoja": ["IP que muestra la barra", "¿Cambia el botón al encender desde la web?", "Tensión en DO0 con Luz apagada / encendida", "¿Se activa el relé de DO1 con Campana?", "Tiempo de la primera compilación"],
+   "preguntas": ["Cambia el color de los botones encendidos a verde. ¿Qué líneas del tema has tocado?", "Añade un quinto botón «Persiana». ¿Qué tienes que cambiar en la cuadrícula?", "¿Por qué las salidas DO0 y DO1 son «aisladas»? ¿Qué ventaja tiene en un cuadro de 24 V?"],
   },
 ]

@@ -117,6 +117,8 @@
       {t: "I1 · El ESP32 como mando de un Shelly", href: "esp32/i1.html"},
       {t: "I2 · Leer el consumo de la campana", href: "esp32/i2.html"},
       {t: "I3 · MQTT: publicar medidas y recibir órdenes", href: "esp32/i3.html"},
+      {h: "5 · Pantalla táctil"},
+      {t: "P1 · Panel táctil del taller con 4 botones", href: "esp32/p1.html"},
     ]},
     {t: "Domótica", href: "ecosistema-domotico.html"},
     {t: "Simuladores", items: [

@@ -53,7 +53,7 @@
   @media print { .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; } .file button, .nav, .noprint { display: none; }
                  pre { background: #fff; color: #000; border: 1px solid #ccc; white-space: pre-wrap; } pre .c { color: #555; } }
 </style>
-<script src="../menu.js?v=21" defer></script>
+<script src="../menu.js?v=22" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -189,7 +189,7 @@ void loop() {
 <section class="card"><h2>Cómo funciona</h2><ul><li>En MQTT nadie habla directamente con nadie: todos se conectan a un <b>bróker</b>. Unos <b>publican</b> mensajes en un <b>tema</b> y otros se <b>suscriben</b> a ese tema.</li><li>Los temas se organizan como carpetas: <code>aula/puesto1/pot</code>. Con <code>aula/#</code> se escuchan todos los puestos a la vez.</li><li><code>mqtt.loop()</code> tiene que llamarse a menudo: es lo que recibe los mensajes y mantiene viva la conexión. Por eso no se usa <code>delay</code> largo.</li><li>Los Shelly Gen2 y Gen3 también hablan MQTT: se activa en su web (Settings › MQTT) y publican su estado en el mismo bróker.</li></ul></section>
 <section class="card"><h2>Hoja de resultados</h2><div class="tw"><table><thead><tr><th>Prueba</th><th>Resultado</th></tr></thead><tbody><tr><td>Mensajes que ve mosquitto_sub (3 ejemplos)</td><td class="blank"></td></tr><tr><td>¿Enciende el LED con ON?</td><td class="blank"></td></tr><tr><td>¿Apaga con OFF?</td><td class="blank"></td></tr><tr><td>¿Qué pasa con «on» en minúsculas?</td><td class="blank"></td></tr><tr><td>Mensajes de otros puestos con aula/#</td><td class="blank"></td></tr></tbody></table></div></section>
 <section class="card"><h2>Preguntas</h2><ol><li>¿Qué ventaja tiene MQTT frente a preguntar a cada dispositivo por HTTP (como en I2)?</li><li>Si dos puestos usan el mismo nombre de puesto, ¿qué pasa? ¿Y con el mismo identificador de cliente?</li><li>Haz que el ESP32 publique «PULSADO» en <code>aula/puesto1/pulsador</code> cada vez que se pulse el pulsador de B2.</li></ol></section>
-<div class="nav noprint"><a href="i2.html">← I2 · Leer el consumo de la campana</a><span></span></div>
+<div class="nav noprint"><a href="i2.html">← I2 · Leer el consumo de la campana</a><a href="p1.html">P1 · Panel táctil del taller con 4 botones →</a></div>
 </div>
 <script>
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {

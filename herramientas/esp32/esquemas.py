@@ -303,3 +303,72 @@ def esquemas_practica(pid, titulo):
         nodos, flechas = RED[pid]
         partes.append(red(nodos, flechas, f"Esquema de red: {titulo}"))
     return partes
+
+# ---------- Pantalla Waveshare ESP32-S3-Touch-LCD-4.3B ----------
+def maqueta_panel():
+    """Dibujo aproximado de la pantalla de P1 (800 x 480) con sus 4 botones."""
+    o = ['<defs><linearGradient id="fp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1726"/><stop offset="1" stop-color="#1A2C4A"/></linearGradient>'
+         '<linearGradient id="bo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2A3D"/><stop offset="1" stop-color="#162131"/></linearGradient>'
+         '<linearGradient id="bn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB020"/><stop offset="1" stop-color="#F08C00"/></linearGradient></defs>']
+    X0, Y0 = 140, 20
+    o.append(f'<rect x="{X0 - 22}" y="{Y0 - 18}" width="844" height="516" rx="22" fill="#20242c" stroke="#0b0d11" stroke-width="3"/>')
+    o.append(f'<rect x="{X0}" y="{Y0}" width="800" height="480" fill="url(#fp)"/>')
+    o.append(f'<rect x="{X0}" y="{Y0}" width="800" height="64" fill="#0A1220" opacity=".85"/>')
+    o.append(f'<text x="{X0 + 24}" y="{Y0 + 41}" font-size="24" font-weight="bold" fill="#FFC83D">⚡ Taller de Electricidad</text>')
+    o.append(f'<text x="{X0 + 470}" y="{Y0 + 39}" font-size="16" text-anchor="middle" fill="#9FB3CF">WiFi 192.168.1.57</text>')
+    o.append(f'<text x="{X0 + 776}" y="{Y0 + 43}" font-size="28" text-anchor="end" fill="#E8EEF7">17:20</text>')
+    botones = [("⚡", "Luz", True), ("⟳", "Campana", False), ("⏻", "Tomas", False), ("🔔", "Alarma", False)]
+    for k, (ic, t, on) in enumerate(botones):
+        bx = X0 + 20 + (k % 2) * 390; by = Y0 + 84 + (k // 2) * 198
+        o.append(f'<rect x="{bx}" y="{by}" width="370" height="178" rx="22" fill="url(#{"bn" if on else "bo"})" stroke="{"#FFD166" if on else "#2F4260"}" stroke-width="2"/>')
+        c = "#1D1D1F" if on else "#E8EEF7"
+        o.append(f'<text x="{bx + 185}" y="{by + 88}" font-size="52" text-anchor="middle" fill="{c}">{E(ic)}</text>')
+        o.append(f'<text x="{bx + 185}" y="{by + 140}" font-size="28" text-anchor="middle" fill="{c}" font-weight="bold">{E(t)}</text>')
+    o.append(f'<text x="{X0 + 400}" y="{Y0 + 500 + 16}" font-size="13" text-anchor="middle" fill="#5d5d63">Pulsado (naranja) = encendido. El botón Luz está encendido en el dibujo.</text>')
+    return svg("".join(o), 545, "Así se ve la pantalla del panel con sus 4 botones", 10)
+
+def cableado_panel():
+    """Salidas aisladas DO0 y DO1 (drenador abierto) moviendo dos relés de 24 V."""
+    o = []
+    def caja(x, y, w, h, fill, stroke="#1d1d1f", r=10):
+        o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}" stroke-width="2"/>')
+    def t(x, y, s, size=14, anchor="start", bold=False, c="#1d1d1f"):
+        o.append(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" fill="{c}"{" font-weight=\"bold\"" if bold else ""}>{E(s)}</text>')
+    def l(x1, y1, x2, y2, c="#1d1d1f", w=2.5):
+        o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="{w}"/>')
+    # panel
+    caja(20, 40, 300, 300, "#20242c", "#0b0d11", 16)
+    caja(40, 60, 260, 150, "#1A2C4A", "#0b0d11", 4)
+    t(170, 145, "ESP32-S3 4.3B", 18, "middle", True, "#FFC83D")
+    t(170, 170, "pantalla 800 × 480", 13, "middle", c="#9FB3CF")
+    bornas = [("DO0", 240), ("DO1", 270), ("GND", 300)]
+    for nombre, y in bornas:
+        caja(300, y - 11, 34, 22, "#2b8a3e", "#1b5e20", 3); t(290, y + 5, nombre, 13, "end", True, "#ffffff")
+    t(170, 330, "bornas de salidas", 12, "middle", c="#ced4da")
+    # fuente 24 V
+    caja(860, 60, 170, 90, "#fff4e6", r=10); t(945, 98, "Fuente 24 V CC", 15, "middle", True); t(945, 122, "(7–36 V)", 12, "middle", c="#5d5d63")
+    l(900, 150, 900, 175, "#c92a2a"); t(908, 168, "+24 V", 13, c="#c92a2a", bold=True)
+    l(990, 150, 990, 330); t(998, 168, "0 V", 13, bold=True)
+    l(560, 175, 900, 175, "#c92a2a"); l(560, 175, 560, 185, "#c92a2a"); l(760, 175, 760, 185, "#c92a2a")
+    # relés
+    for k, (nombre, y) in enumerate(bornas[:2]):
+        x = 560 + k * 200
+        caja(x - 30, 185, 60, 70, "#e7f5ff", r=6); t(x, 215, "Relé", 13, "middle", True); t(x, 233, "24 V", 12, "middle", c="#5d5d63")
+        o.append(f'<polygon points="{x + 44},196 {x + 56},196 {x + 50},206" fill="#1d1d1f"/>'); l(x + 44, 206, x + 56, 206)
+        l(x + 50, 190, x + 50, 196, w=1.5); l(x + 50, 206, x + 50, 250, w=1.5); l(x + 30, 190, x + 50, 190, w=1.5); l(x + 30, 250, x + 50, 250, w=1.5)
+        t(x + 60, 203, "1N4007", 11, c="#5d5d63")
+        l(x, 255, x, y); l(334, y, x, y)
+        t(x - 10, 290 + k * 0, "", 1)
+    t(560, 160, "Luz", 14, "middle", True); t(760, 160, "Campana", 14, "middle", True)
+    l(334, 300, 990, 300); l(990, 300, 990, 330)
+    t(620, 372, "DO0 y DO1 son salidas aisladas en drenador abierto: cierran el circuito a GND. Máximo 36 V y 450 mA por canal.", 13, "middle", c="#5d5d63")
+    t(620, 392, "Comprueba la serigrafía de las bornas en el esquema de Waveshare antes de cablear.", 13, "middle", c="#5d5d63")
+    return svg("".join(o), 405, "Cableado de las salidas DO0 y DO1 a dos relés de 24 V", 10)
+
+_esquemas_base = esquemas_practica
+def esquemas_practica(pid, titulo):
+    if pid == "p1":
+        return [maqueta_panel(), cableado_panel(), red(PORTAL_P1, PORTAL_F, f"Esquema de red: {titulo}")]
+    return _esquemas_base(pid, titulo)
+
+PORTAL_P1 = [("movil", "Móvil", "elige la WiFi"), ("esp32", "Panel 4.3B", "punto de acceso 192.168.11.100"), ("router", "WiFi del aula", "web en panel-taller.local")]
