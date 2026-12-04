@@ -1,5 +1,14 @@
 # E3 · Temporizador de escalera: cada pulsación enciende la luz 30 s
 # Relé con el montaje de PB18 (GPIO23 -> 220 ohm -> 2N7000). Pulsador en GPIO4 a GND.
+#
+# WiFi:
+# - Sin WiFi configurada, el ESP32 crea la red ESP32-PUESTO1 (clave 12345678).
+#   Al conectarte con el móvil se abre una página para elegir tu WiFi y escribir su clave.
+#   Si no se abre sola, entra en http://192.168.11.100
+# - Una vez conectado a tu WiFi, su página está en http://puesto1.local
+#   (o en la IP que le dé el router: la ves en el monitor de ESPHome).
+# - Si cambias de WiFi y no encuentra la anterior, al minuto vuelve a crear
+#   ESP32-PUESTO1 para que pongas la nueva.
 esphome:
   name: puesto1
   friendly_name: Puesto 1
@@ -10,9 +19,16 @@ esp32:
 logger:
 
 wifi:
-  ap:
+  ap:                          # punto de acceso propio
     ssid: "ESP32-PUESTO1"
     password: "12345678"
+    manual_ip:
+      static_ip: 192.168.11.100
+      gateway: 192.168.11.100
+      subnet: 255.255.255.0
+    ap_timeout: 1min           # sin WiFi durante 1 minuto -> vuelve a crear el punto de acceso
+
+captive_portal:                # página para elegir la WiFi y escribir la clave
 
 web_server:
   port: 80
