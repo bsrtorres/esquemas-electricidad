@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 · Primer nodo ESPHome: LED y pulsador en una página web · Taller de Electricidad y Electrónica</title>
+<style>
+  :root { --bg: #f6f4ef; --panel: #fff; --ink: #1d1d1f; --muted: #5d5d63; --accent: #b4471a; --esp: #c2255c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 19px; line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 32px; margin: 0 0 4px; line-height: 1.2; }
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  h3 { font-size: 20px; margin: 18px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  .kick { color: var(--esp); font-weight: bold; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+  .card { background: var(--panel); border-radius: 12px; padding: 20px; margin-bottom: 20px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); scroll-margin-top: 70px; }
+  .card p { margin: 0 0 12px; }
+  .card > :last-child { margin-bottom: 0; }
+  a { color: var(--accent); }
+  .big { display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--ink); color: #fff;
+         text-decoration: none; font-weight: bold; margin: 0 6px 6px 0; }
+  .big.alt { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { font-size: 16px; color: var(--muted); font-weight: normal; }
+  td.n { width: 64px; font-weight: bold; white-space: nowrap; }
+  td.blank { min-width: 120px; height: 38px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 16px; background: #f1ece3; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1e1f24; color: #e8e6e3; border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+        font-family: Consolas, "Courier New", monospace; font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
+  pre .c { color: #8fbf7f; }
+  .file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .file b { font-family: Consolas, "Courier New", monospace; font-size: 17px; }
+  .file button, .file a.dl { font: inherit; font-size: 16px; padding: 4px 12px; border-radius: 8px; border: 2px solid var(--ink);
+        background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  ol li, ul li { margin-bottom: 8px; }
+  .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+         background: var(--esp); color: #fff; font-size: 18px; margin-right: 6px; vertical-align: 2px; }
+  .idx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .idx a { background: var(--panel); border-radius: 12px; padding: 14px 16px; text-decoration: none; color: var(--ink);
+           font-weight: bold; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-bottom: 4px solid var(--esp); }
+  .idx a:hover, .idx a:focus-visible { background: #f1ece3; outline: none; }
+  .idx b { color: var(--esp); margin-right: 4px; }
+  .idx span { display: block; font-weight: normal; font-size: 16px; color: var(--muted); }
+  .note { background: #fff8e6; border-left: 4px solid #ffc83d; padding: 8px 12px; border-radius: 6px; }
+  .nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .idx { grid-template-columns: 1fr 1fr; } }
+  @media print { .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; } .file button, .nav, .noprint { display: none; }
+                 pre { background: #fff; color: #000; border: 1px solid #ccc; white-space: pre-wrap; } pre .c { color: #555; } }
+</style>
+<script src="../menu.js?v=21" defer></script>
+</head>
+<body>
+<div class="wrap">
+<div class="kick">ESP32 · 2. ESPHome</div>
+<h1>E1 · Primer nodo ESPHome: LED y pulsador en una página web</h1>
+<p class="lead">Hacer lo mismo que en Básicos sin escribir código: describir el montaje en un fichero YAML y dejar que ESPHome cree el programa, con página web incluida.</p>
+<section class="card"><h2>Material</h2><p>Montaje de B2 (LED en GPIO23 y pulsador en GPIO4), un ordenador con Chrome o Edge y un móvil.</p></section>
+<section class="card"><h2>Conexiones</h2><div class="tw"><table><thead><tr><th>Elemento</th><th>Patilla del ESP32</th><th>Notas</th></tr></thead><tbody><tr><td>LED1 (con 220 Ω en serie)</td><td><b>GPIO23</b></td><td>ánodo a la resistencia, cátodo a GND</td></tr><tr><td>Pulsador</td><td><b>GPIO4</b></td><td>el otro terminal a GND (pull-up interna)</td></tr></tbody></table></div><p class="note" style="margin-top:12px">El ESP32 trabaja a <b>3,3 V</b>: nunca se conectan 5 V ni 12 V a un GPIO. Todas las masas (GND) unidas.</p></section>
+<section class="card"><h2>Montaje</h2><ol><li>La forma más sencilla: abrir <b>web.esphome.io</b> en Chrome o Edge, conectar el ESP32 por USB y pulsar <b>Connect</b> y <b>Prepare for first use</b>.</li><li>Para compilar el YAML hace falta ESPHome: el complemento de Home Assistant, o en el ordenador <code>pip install esphome</code> y <code>esphome run e1_primer_nodo.yaml</code>.</li><li>Cambiar el nombre del puesto (<code>puesto1</code> y <code>ESP32-PUESTO1</code>) para que cada puesto tenga su red.</li><li>Con el móvil, conectarse a la red del puesto (clave 12345678) y abrir <b>http://192.168.4.1</b>.</li></ol></section>
+<section class="card"><h2>Programa</h2><p>Ficheros de ESPHome.</p><div class="file"><b>e1_primer_nodo.yaml</b> <a class="dl" href="codigo/e1_primer_nodo.yaml" download>Descargar</a> <button data-copy="code0">Copiar</button></div><pre id="code0"><span class="c"># E1 · Primer nodo ESPHome: LED y pulsador con página web propia</span>
+<span class="c"># Sin Home Assistant: el ESP32 crea su red WiFi y su página en http://192.168.4.1</span>
+esphome:
+  name: puesto1                <span class="c"># cambia el número de puesto (solo minúsculas, números y guiones)</span>
+  friendly_name: Puesto 1
+
+esp32:
+  board: esp32dev
+
+logger:
+
+wifi:
+  ap:
+    ssid: &quot;ESP32-PUESTO1&quot;
+    password: &quot;12345678&quot;
+
+web_server:
+  port: 80
+
+<span class="c"># El LED en GPIO23 aparece en la web como un interruptor</span>
+switch:
+  - platform: gpio
+    pin: GPIO23
+    id: led1
+    name: &quot;LED 1&quot;
+
+<span class="c"># El pulsador en GPIO4 (a GND) aparece en la web y cambia el LED cada vez que se pulsa</span>
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO4
+      mode:
+        input: true
+        pullup: true
+      inverted: true           <span class="c"># pulsado = 0 V, pero lo queremos ver como «ON»</span>
+    name: &quot;Pulsador&quot;
+    filters:
+      - delayed_on: 20ms       <span class="c"># antirrebote</span>
+    on_press:
+      - switch.toggle: led1
+</pre></section>
+<section class="card"><h2>Cómo funciona</h2><ul><li>Cada bloque del YAML es un <b>componente</b>: <code>switch</code> para salidas, <code>binary_sensor</code> para entradas de sí/no, <code>sensor</code> para medidas.</li><li><code>inverted: true</code> hace lo mismo que la «lógica al revés» de B2: el pulsador a GND se ve como ON al pulsar.</li><li><code>on_press</code> es una <b>automatización</b> que corre dentro del ESP32: funciona aunque no haya nadie mirando la web.</li><li><code>web_server</code> crea la página con todos los componentes que tienen nombre.</li></ul></section>
+<section class="card"><h2>Hoja de resultados</h2><div class="tw"><table><thead><tr><th>Comprobación</th><th>Resultado</th></tr></thead><tbody><tr><td>Dirección IP del puesto</td><td class="blank"></td></tr><tr><td>¿Aparece la red en el móvil?</td><td class="blank"></td></tr><tr><td>¿El LED cambia desde la web?</td><td class="blank"></td></tr><tr><td>¿La web muestra el pulsador al pulsar?</td><td class="blank"></td></tr><tr><td>¿Funciona el pulsador con el móvil desconectado?</td><td class="blank"></td></tr></tbody></table></div></section>
+<section class="card"><h2>Preguntas</h2><ol><li>Compara el YAML con el programa de B2: ¿dónde está el antirrebote en cada uno?</li><li>¿Qué ventajas tiene ESPHome? ¿Y qué cosas son más fáciles de hacer programando?</li><li>Añade un segundo LED en GPIO22 que se encienda mientras el pulsador está pulsado.</li></ol></section>
+<div class="nav noprint"><a href="b6.html">← B6 · Pulsador táctil sin componentes</a><a href="e2.html">E2 · Temperatura y humedad con un DHT22 →</a></div>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText)
+    .then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); });
+}));
+</script>
+</body>
+</html>

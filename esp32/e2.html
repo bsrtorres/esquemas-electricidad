@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2 · Temperatura y humedad con un DHT22 · Taller de Electricidad y Electrónica</title>
+<style>
+  :root { --bg: #f6f4ef; --panel: #fff; --ink: #1d1d1f; --muted: #5d5d63; --accent: #b4471a; --esp: #c2255c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 19px; line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 32px; margin: 0 0 4px; line-height: 1.2; }
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  h3 { font-size: 20px; margin: 18px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  .kick { color: var(--esp); font-weight: bold; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+  .card { background: var(--panel); border-radius: 12px; padding: 20px; margin-bottom: 20px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); scroll-margin-top: 70px; }
+  .card p { margin: 0 0 12px; }
+  .card > :last-child { margin-bottom: 0; }
+  a { color: var(--accent); }
+  .big { display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--ink); color: #fff;
+         text-decoration: none; font-weight: bold; margin: 0 6px 6px 0; }
+  .big.alt { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { font-size: 16px; color: var(--muted); font-weight: normal; }
+  td.n { width: 64px; font-weight: bold; white-space: nowrap; }
+  td.blank { min-width: 120px; height: 38px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 16px; background: #f1ece3; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1e1f24; color: #e8e6e3; border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+        font-family: Consolas, "Courier New", monospace; font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
+  pre .c { color: #8fbf7f; }
+  .file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .file b { font-family: Consolas, "Courier New", monospace; font-size: 17px; }
+  .file button, .file a.dl { font: inherit; font-size: 16px; padding: 4px 12px; border-radius: 8px; border: 2px solid var(--ink);
+        background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  ol li, ul li { margin-bottom: 8px; }
+  .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+         background: var(--esp); color: #fff; font-size: 18px; margin-right: 6px; vertical-align: 2px; }
+  .idx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .idx a { background: var(--panel); border-radius: 12px; padding: 14px 16px; text-decoration: none; color: var(--ink);
+           font-weight: bold; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-bottom: 4px solid var(--esp); }
+  .idx a:hover, .idx a:focus-visible { background: #f1ece3; outline: none; }
+  .idx b { color: var(--esp); margin-right: 4px; }
+  .idx span { display: block; font-weight: normal; font-size: 16px; color: var(--muted); }
+  .note { background: #fff8e6; border-left: 4px solid #ffc83d; padding: 8px 12px; border-radius: 6px; }
+  .nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .idx { grid-template-columns: 1fr 1fr; } }
+  @media print { .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; } .file button, .nav, .noprint { display: none; }
+                 pre { background: #fff; color: #000; border: 1px solid #ccc; white-space: pre-wrap; } pre .c { color: #555; } }
+</style>
+<script src="../menu.js?v=21" defer></script>
+</head>
+<body>
+<div class="wrap">
+<div class="kick">ESP32 · 2. ESPHome</div>
+<h1>E2 · Temperatura y humedad con un DHT22</h1>
+<p class="lead">Leer un sensor digital de temperatura y humedad, filtrar las medidas y encender un aviso a partir de una temperatura.</p>
+<section class="card"><h2>Material</h2><p>Montaje de E1, sensor DHT22 (o módulo AM2302) y resistencia de 10 kΩ si el sensor no viene en módulo.</p></section>
+<section class="card"><h2>Conexiones</h2><div class="tw"><table><thead><tr><th>Elemento</th><th>Patilla del ESP32</th><th>Notas</th></tr></thead><tbody><tr><td>DHT22: VCC</td><td><b>3V3</b></td><td></td></tr><tr><td>DHT22: DATA</td><td><b>GPIO27</b></td><td>10 kΩ de DATA a 3V3 si no es un módulo</td></tr><tr><td>DHT22: GND</td><td><b>GND</b></td><td></td></tr><tr><td>LED de aviso</td><td><b>GPIO23</b></td><td>220 Ω</td></tr></tbody></table></div><p class="note" style="margin-top:12px">El ESP32 trabaja a <b>3,3 V</b>: nunca se conectan 5 V ni 12 V a un GPIO. Todas las masas (GND) unidas.</p></section>
+<section class="card"><h2>Montaje</h2><ol><li>Conectar el DHT22. Si es un sensor suelto de 4 patillas, la 3.ª no se usa.</li><li>Cargar <code>e2_temperatura.yaml</code> y abrir la página del puesto.</li><li>Calentar el sensor con los dedos y ver cómo cambia la temperatura.</li></ol></section>
+<section class="card"><h2>Programa</h2><p>Ficheros de ESPHome.</p><div class="file"><b>e2_temperatura.yaml</b> <a class="dl" href="codigo/e2_temperatura.yaml" download>Descargar</a> <button data-copy="code0">Copiar</button></div><pre id="code0"><span class="c"># E2 · Temperatura y humedad con un DHT22 en la página web</span>
+esphome:
+  name: puesto1
+  friendly_name: Puesto 1
+
+esp32:
+  board: esp32dev
+
+logger:
+
+wifi:
+  ap:
+    ssid: &quot;ESP32-PUESTO1&quot;
+    password: &quot;12345678&quot;
+
+web_server:
+  port: 80
+
+<span class="c"># DHT22: patilla de datos a GPIO27 (con 10 kohm a 3V3 si el módulo no la lleva), VCC a 3V3, GND a GND</span>
+sensor:
+  - platform: dht
+    model: DHT22
+    pin: GPIO27
+    update_interval: 5s
+    temperature:
+      name: &quot;Temperatura&quot;
+      id: temperatura
+      filters:
+        - sliding_window_moving_average:   <span class="c"># media de las 3 últimas medidas</span>
+            window_size: 3
+            send_every: 1
+    humidity:
+      name: &quot;Humedad&quot;
+
+<span class="c"># Aviso: el LED de GPIO23 se enciende si la temperatura pasa de 26 ºC</span>
+binary_sensor:
+  - platform: template
+    name: &quot;Calor&quot;
+    lambda: |-
+      return id(temperatura).state &gt; 26.0;
+    on_press:
+      - switch.turn_on: led1
+    on_release:
+      - switch.turn_off: led1
+
+switch:
+  - platform: gpio
+    pin: GPIO23
+    id: led1
+    name: &quot;LED aviso&quot;
+</pre></section>
+<section class="card"><h2>Cómo funciona</h2><ul><li>El DHT22 envía la medida en digital por un solo cable; ESPHome ya sabe leerlo con <code>platform: dht</code>.</li><li>El filtro <code>sliding_window_moving_average</code> hace la media de las 3 últimas medidas para que no salte.</li><li>El <code>binary_sensor</code> de plantilla (<code>template</code>) calcula «hace calor» con una línea de C++ (<code>lambda</code>) y enciende el LED.</li></ul></section>
+<section class="card"><h2>Hoja de resultados</h2><div class="tw"><table><thead><tr><th>Situación</th><th>Temperatura (ºC)</th><th>Humedad (%)</th><th>LED de aviso</th></tr></thead><tbody><tr><td>Aula</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>Sensor entre los dedos 30 s</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>Echando el aliento</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>Después de 2 minutos</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody></table></div></section>
+<section class="card"><h2>Preguntas</h2><ol><li>¿Cuánto tarda la medida en reaccionar? ¿Por qué?</li><li>Cambia el umbral a 24 ºC. ¿Dónde está en el YAML?</li><li>¿Qué pasaría con el aviso si la temperatura oscila justo en 26,0 ºC? ¿Cómo pondrías histéresis, como en B5?</li></ol></section>
+<div class="nav noprint"><a href="e1.html">← E1 · Primer nodo ESPHome: LED y pulsador en una página web</a><a href="e3.html">E3 · Temporizador de escalera con relé →</a></div>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText)
+    .then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); });
+}));
+</script>
+</body>
+</html>

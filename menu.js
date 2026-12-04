@@ -95,6 +95,29 @@
       {t: "11 · Semáforo de paso de peatones", href: "grafcet/ejercicio11-semaforo.html"},
       {t: "12 · Mesa elevadora de palets", href: "grafcet/ejercicio12-mesa-elevadora.html"},
     ]},
+    {t: "ESP32", items: [
+      {t: "Todo ESP32", href: "esp32.html"},
+      {h: "1 · Básicos"},
+      {t: "B1 · Primer programa: LED intermitente y monitor serie", href: "esp32/b1.html"},
+      {t: "B2 · Pulsador con pull-up interna y contador", href: "esp32/b2.html"},
+      {t: "B3 · PWM: regular el brillo de un LED", href: "esp32/b3.html"},
+      {t: "B4 · Entrada analógica: el potenciómetro regula el LED", href: "esp32/b4.html"},
+      {t: "B5 · Luz automática con LDR e histéresis", href: "esp32/b5.html"},
+      {t: "B6 · Pulsador táctil sin componentes", href: "esp32/b6.html"},
+      {h: "2 · ESPHome"},
+      {t: "E1 · Primer nodo ESPHome: LED y pulsador en una página web", href: "esp32/e1.html"},
+      {t: "E2 · Temperatura y humedad con un DHT22", href: "esp32/e2.html"},
+      {t: "E3 · Temporizador de escalera con relé", href: "esp32/e3.html"},
+      {t: "E4 · El puesto en Home Assistant", href: "esp32/e4.html"},
+      {h: "3 · GRAFCET en el ESP32"},
+      {t: "G6 · Prensa neumática (ejercicio 6)", href: "esp32/g6.html"},
+      {t: "G7 · Puerta de garaje con temporizador (ejercicio 7)", href: "esp32/g7.html"},
+      {t: "G11 · Semáforo de peatones (ejercicio 11)", href: "esp32/g11.html"},
+      {h: "4 · Domótica e IoT"},
+      {t: "I1 · El ESP32 como mando de un Shelly", href: "esp32/i1.html"},
+      {t: "I2 · Leer el consumo de la campana", href: "esp32/i2.html"},
+      {t: "I3 · MQTT: publicar medidas y recibir órdenes", href: "esp32/i3.html"},
+    ]},
     {t: "Domótica", href: "ecosistema-domotico.html"},
     {t: "Simuladores", items: [
       {t: "Todos los simuladores", href: "simuladores.html"},
@@ -212,6 +235,12 @@
     const d = document.getElementById(b.getAttribute("aria-controls"));
     const open = !d.classList.contains("open");
     closeAll(d); d.classList.toggle("open", open); b.setAttribute("aria-expanded", open);
+    // Si el desplegable no cabe a la derecha de la pantalla, se alinea por la derecha del botón
+    if (open && matchMedia("(min-width: 761px)").matches) {
+      d.style.left = ""; d.style.right = "";
+      if (d.getBoundingClientRect().right > innerWidth - 8) { d.style.left = "auto"; d.style.right = "0"; }
+      if (d.getBoundingClientRect().left < 8) { d.style.right = "auto"; d.style.left = (8 - b.getBoundingClientRect().left) + "px"; }
+    }
   }));
   const tg = nav.querySelector(".mnu-toggle");
   tg.addEventListener("click", () => { const o = nav.classList.toggle("open"); tg.setAttribute("aria-expanded", o); });

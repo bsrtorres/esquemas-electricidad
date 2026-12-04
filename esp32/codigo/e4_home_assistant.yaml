@@ -1,0 +1,58 @@
+# E4 · El nodo del puesto en Home Assistant
+# Se conecta a la WiFi del aula y Home Assistant lo encuentra solo (integración ESPHome).
+# Las claves van en secrets.yaml (no se escriben aquí).
+esphome:
+  name: puesto1
+  friendly_name: Puesto 1
+
+esp32:
+  board: esp32dev
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:                          # si no encuentra la WiFi del aula, crea su propia red
+    ssid: "ESP32-PUESTO1"
+    password: "12345678"
+
+captive_portal:
+
+api:                           # conexión con Home Assistant
+  encryption:
+    key: !secret api_key
+
+ota:                           # cargar programas nuevos por WiFi, sin cable
+  - platform: esphome
+    password: !secret ota_password
+
+sensor:
+  - platform: dht
+    model: DHT22
+    pin: GPIO27
+    update_interval: 10s
+    temperature:
+      name: "Temperatura"
+    humidity:
+      name: "Humedad"
+  - platform: wifi_signal
+    name: "Señal WiFi"
+    update_interval: 60s
+
+switch:
+  - platform: gpio
+    pin: GPIO23
+    name: "Relé"
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO4
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    name: "Pulsador"
+    filters:
+      - delayed_on: 20ms

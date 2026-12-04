@@ -1,0 +1,19 @@
+# E4 · Automatización para Home Assistant (Ajustes > Automatizaciones > Editar en YAML)
+# Si en el aula hace más de 27 ºC durante 2 minutos, enciende la campana (Shelly 1PM)
+# y el relé del puesto. Cambia los nombres de entidad por los de tu instalación.
+alias: "Calor en el aula: campana y relé"
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.puesto_1_temperatura
+    above: 27
+    for: "00:02:00"
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id:
+        - switch.campana
+        - switch.puesto_1_rele
+  - action: persistent_notification.create
+    data:
+      message: "Más de 27 ºC en el aula: campana encendida."

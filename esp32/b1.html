@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 · Primer programa: LED intermitente y monitor serie · Taller de Electricidad y Electrónica</title>
+<style>
+  :root { --bg: #f6f4ef; --panel: #fff; --ink: #1d1d1f; --muted: #5d5d63; --accent: #b4471a; --esp: #c2255c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 19px; line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 32px; margin: 0 0 4px; line-height: 1.2; }
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  h3 { font-size: 20px; margin: 18px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  .kick { color: var(--esp); font-weight: bold; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+  .card { background: var(--panel); border-radius: 12px; padding: 20px; margin-bottom: 20px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); scroll-margin-top: 70px; }
+  .card p { margin: 0 0 12px; }
+  .card > :last-child { margin-bottom: 0; }
+  a { color: var(--accent); }
+  .big { display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--ink); color: #fff;
+         text-decoration: none; font-weight: bold; margin: 0 6px 6px 0; }
+  .big.alt { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { font-size: 16px; color: var(--muted); font-weight: normal; }
+  td.n { width: 64px; font-weight: bold; white-space: nowrap; }
+  td.blank { min-width: 120px; height: 38px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 16px; background: #f1ece3; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1e1f24; color: #e8e6e3; border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+        font-family: Consolas, "Courier New", monospace; font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
+  pre .c { color: #8fbf7f; }
+  .file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .file b { font-family: Consolas, "Courier New", monospace; font-size: 17px; }
+  .file button, .file a.dl { font: inherit; font-size: 16px; padding: 4px 12px; border-radius: 8px; border: 2px solid var(--ink);
+        background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  ol li, ul li { margin-bottom: 8px; }
+  .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+         background: var(--esp); color: #fff; font-size: 18px; margin-right: 6px; vertical-align: 2px; }
+  .idx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .idx a { background: var(--panel); border-radius: 12px; padding: 14px 16px; text-decoration: none; color: var(--ink);
+           font-weight: bold; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-bottom: 4px solid var(--esp); }
+  .idx a:hover, .idx a:focus-visible { background: #f1ece3; outline: none; }
+  .idx b { color: var(--esp); margin-right: 4px; }
+  .idx span { display: block; font-weight: normal; font-size: 16px; color: var(--muted); }
+  .note { background: #fff8e6; border-left: 4px solid #ffc83d; padding: 8px 12px; border-radius: 6px; }
+  .nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .idx { grid-template-columns: 1fr 1fr; } }
+  @media print { .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; } .file button, .nav, .noprint { display: none; }
+                 pre { background: #fff; color: #000; border: 1px solid #ccc; white-space: pre-wrap; } pre .c { color: #555; } }
+</style>
+<script src="../menu.js?v=21" defer></script>
+</head>
+<body>
+<div class="wrap">
+<div class="kick">ESP32 · 1. Básicos</div>
+<h1>B1 · Primer programa: LED intermitente y monitor serie</h1>
+<p class="lead">Instalar el ESP32 en el Arduino IDE, cargar el primer programa y comunicarse con el ordenador por el monitor serie.</p>
+<section class="card"><h2>Material</h2><p>Placa ESP32 DevKit y cable USB de datos, ordenador con Arduino IDE, protoboard, LED rojo, resistencia de 220 Ω, cables.</p></section>
+<section class="card"><h2>Conexiones</h2><div class="tw"><table><thead><tr><th>Elemento</th><th>Patilla del ESP32</th><th>Notas</th></tr></thead><tbody><tr><td>LED de la placa</td><td><b>GPIO2</b></td><td>ya viene montado en la DevKit</td></tr><tr><td>LED1 (con 220 Ω en serie)</td><td><b>GPIO23</b></td><td>ánodo a la resistencia, cátodo a GND</td></tr></tbody></table></div><p class="note" style="margin-top:12px">El ESP32 trabaja a <b>3,3 V</b>: nunca se conectan 5 V ni 12 V a un GPIO. Todas las masas (GND) unidas.</p></section>
+<section class="card"><h2>Montaje</h2><ol><li>En el Arduino IDE: <b>Archivo › Preferencias › URLs adicionales</b>, añadir <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code>.</li><li><b>Herramientas › Placa › Gestor de tarjetas</b>: buscar «esp32» e instalar el paquete de <b>Espressif Systems</b>.</li><li>Elegir la placa <b>ESP32 Dev Module</b> y el puerto COM que aparece al conectar el cable USB. Si no aparece ningún puerto, el cable puede ser solo de carga o falta el controlador CP210x o CH340.</li><li>Montar el LED externo en GPIO23 con su resistencia de 220 Ω.</li><li>Cargar el programa. Si se queda en «Connecting…», mantener pulsado el botón <b>BOOT</b> de la placa hasta que empiece a escribir.</li><li>Abrir el monitor serie a <b>115200 baudios</b>.</li></ol></section>
+<section class="card"><h2>Programa</h2><p>Arduino IDE con el paquete «esp32» de Espressif (versión 3.x). Placa: «ESP32 Dev Module».</p><div class="file"><b>b1_parpadeo.ino</b> <a class="dl" href="codigo/b1_parpadeo/b1_parpadeo.ino" download>Descargar</a> <button data-copy="code0">Copiar</button></div><pre id="code0"><span class="c">// B1 · Primer programa: LED intermitente y monitor serie</span>
+<span class="c">// Placa: «ESP32 Dev Module». Monitor serie a 115200 baudios.</span>
+const int LED_PLACA = 2;    <span class="c">// LED azul que lleva la placa DevKit</span>
+const int LED1 = 23;        <span class="c">// GPIO23 -&gt; 220 ohm -&gt; LED -&gt; GND</span>
+
+int vueltas = 0;
+
+void setup() {
+  pinMode(LED_PLACA, OUTPUT);
+  pinMode(LED1, OUTPUT);
+  Serial.begin(115200);
+  Serial.println(&quot;Hola, soy el ESP32&quot;);
+}
+
+void loop() {
+  digitalWrite(LED_PLACA, HIGH);   <span class="c">// 3,3 V en la patilla: LED encendido</span>
+  digitalWrite(LED1, LOW);
+  delay(500);
+  digitalWrite(LED_PLACA, LOW);    <span class="c">// 0 V: LED apagado</span>
+  digitalWrite(LED1, HIGH);
+  delay(500);
+  vueltas++;
+  Serial.print(&quot;Vuelta &quot;);
+  Serial.println(vueltas);
+}
+</pre></section>
+<section class="card"><h2>Cómo funciona</h2><ul><li><code>setup()</code> se ejecuta una vez al arrancar; <code>loop()</code> se repite sin parar.</li><li><code>pinMode(patilla, OUTPUT)</code> convierte la patilla en salida; <code>digitalWrite</code> le da 3,3 V (HIGH) o 0 V (LOW).</li><li>Los dos LED se encienden por turnos: cuando uno recibe HIGH, el otro recibe LOW.</li><li><code>Serial.println</code> envía texto al ordenador por el mismo cable USB.</li></ul></section>
+<section class="card"><h2>Cálculos previos</h2><p>Corriente del LED ≈ (3,3 V − 1,8 V) / 220 Ω = &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; mA. Un GPIO del ESP32 no debe dar más de 20 mA.</p></section>
+<section class="card"><h2>Hoja de resultados</h2><div class="tw"><table><thead><tr><th>Medida</th><th>LED1 encendido</th><th>LED1 apagado</th></tr></thead><tbody><tr><td>Tensión en GPIO23</td><td class="blank"></td><td class="blank"></td></tr><tr><td>Tensión en la resistencia</td><td class="blank"></td><td class="blank"></td></tr><tr><td>Corriente del LED (calculada)</td><td class="blank"></td><td class="blank"></td></tr></tbody></table></div></section>
+<section class="card"><h2>Preguntas</h2><ol><li>¿Qué pasaría si conectas el LED sin resistencia?</li><li>Cambia los <code>delay(500)</code> por <code>delay(50)</code>. ¿Qué ves? ¿Y con <code>delay(10)</code>?</li><li>¿Por qué el monitor serie muestra símbolos raros si eliges 9600 baudios?</li></ol></section>
+<div class="nav noprint"><span></span><a href="b2.html">B2 · Pulsador con pull-up interna y contador →</a></div>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText)
+    .then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); });
+}));
+</script>
+</body>
+</html>
