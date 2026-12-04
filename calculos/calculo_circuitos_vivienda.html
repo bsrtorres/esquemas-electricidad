@@ -63,6 +63,20 @@
   .resumen td, .resumen th { text-align: center; white-space: nowrap; }
   .resumen td:nth-child(2), .resumen th:nth-child(2) { text-align: left; white-space: normal; }
   .resumen tr.sel td { background: var(--accent-bg); }
+  /* ---- Impresión / Guardar como PDF: que no se corten apartados ni tablas ---- */
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+      --bg: #ffffff; --card: #ffffff; --text: #1d2733; --muted: #5b6875;
+      --accent: #1f6fb2; --ok: #1e8e3e; --ok-bg: #e6f4ea; --bad: #c5221f; --bad-bg: #fce8e6; --line: #c9d1d9;
+    }
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    main { max-width: none; padding: 0; }
+    .card { box-shadow: none !important; border: 1px solid #c9d1d9; break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+    table, thead, tr, .formula, .paso, .res, .check, .resultado, .nota, svg, figure, .sim, .row { break-inside: avoid; }
+    input, select, button { border-color: #999; }
+  }
 </style>
 <script src="../menu.js?v=22" defer></script>
 </head>

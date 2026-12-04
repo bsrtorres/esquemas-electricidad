@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cálculo de secciones en viviendas</title>
+<!--
+  Fuente del PDF calculos/teoria_calculo_secciones_vivienda.pdf.
+  Se convierte a PDF con herramientas/teoria-calculo/generar.py (Chromium).
+  Reglas de maquetación para que nada se corte entre páginas:
+  - .bloque agrupa un título con lo primero que lo sigue (texto + tabla, texto + fórmula...):
+    el grupo entero pasa a la página siguiente si no cabe.
+  - Las tablas, cuadros, fórmulas y el esquema nunca se parten.
+-->
+<style>
+  @page { size: A4; margin: 17mm 18mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #222; margin: 0; }
+  h1 { color: #1f5f99; font-size: 21pt; text-align: center; line-height: 1.25; margin: 70px 0 10px; }
+  .sub { text-align: center; color: #555; margin: 0; font-size: 11pt; }
+  h2 { color: #1f5f99; font-size: 15pt; margin: 22px 0 8px; }
+  h3 { color: #1f5f99; font-size: 11pt; margin: 14px 0 6px; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 0 0 8px; padding-left: 22px; }
+  li { margin-bottom: 4px; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.35; margin: 6px 0 8px; }
+  th { background: #1f5f99; color: #fff; text-align: left; padding: 5px 6px; font-weight: bold; border: 1px solid #1f5f99; }
+  td { padding: 4px 6px; border: 1px solid #c9d3de; vertical-align: top; }
+  tr:nth-child(even) td { background: #f3f6f9; }
+  td.c { font-weight: bold; }
+  .nota { font-style: italic; font-size: 9.5pt; color: #333; margin-top: -2px; }
+  .formula { text-align: center; font-weight: bold; font-size: 12pt; margin: 8px 0 10px; }
+  .caja { border: 1px solid; border-radius: 3px; padding: 8px 12px; margin: 10px 0 12px; font-size: 9.8pt; }
+  .caja b.t { display: block; margin-bottom: 2px; }
+  .azul { background: #e8f0f8; border-color: #1f5f99; }
+  .amarilla { background: #fff4d6; border-color: #c9a227; }
+  .verde { background: #e6f4ea; border-color: #2f8f4e; }
+  .indice { background: #e8f0f8; border: 1px solid #1f5f99; padding: 10px 16px; margin: 40px 0 26px; font-size: 10pt; }
+  .indice ol { margin: 4px 0 0; padding-left: 20px; }
+  .indice li { margin: 0; }
+  .ok { color: #1b7a3d; }
+  sub { font-size: 70%; }
+  /* --- reglas para que nada se corte --- */
+  table, tr, .caja, .formula, .bloque, figure, .indice { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .salto { break-before: page; }
+  figure { margin: 8px 0 12px; }
+</style>
+</head>
+<body>
+
+<h1>Cálculo de la sección de los conductores en<br>instalaciones interiores de viviendas</h1>
+<p class="sub">Teoría completa, ejemplos resueltos y ejercicios</p>
+<p class="sub">1º curso · Instalaciones Electrotécnicas</p>
+
+<div class="indice"><b>Índice</b>
+<ol>
+<li>¿Por qué hay que calcular la sección?</li>
+<li>De la red a la vivienda: partes de la instalación</li>
+<li>Grado de electrificación y circuitos de la vivienda</li>
+<li>Número de puntos de utilización por dependencia</li>
+<li>Intensidad prevista de un circuito</li>
+<li>Criterio 1: intensidad admisible (calentamiento)</li>
+<li>Criterio 2: caída de tensión</li>
+<li>Procedimiento de cálculo paso a paso</li>
+<li>Ejemplo resuelto completo: circuito C2</li>
+<li>Ejemplos resueltos del resto de circuitos</li>
+<li>Otros aspectos: conductor de protección, colores y tubos</li>
+<li>Ejercicios propuestos (con soluciones)</li>
+</ol></div>
+
+<p>Normativa de referencia: Reglamento Electrotécnico para Baja Tensión (REBT, RD 842/2002), especialmente las instrucciones <b>ITC-BT-10</b> (previsión de cargas), <b>ITC-BT-15</b> (derivación individual), <b>ITC-BT-19</b> (prescripciones generales de instalaciones interiores), <b>ITC-BT-21</b> (tubos) e <b>ITC-BT-25</b> (número de circuitos en viviendas).</p>
+
+<!-- ============================================================ 1 -->
+<h2 class="salto">1. ¿Por qué hay que calcular la sección?</h2>
+<p>Cuando la corriente eléctrica recorre un conductor, este se calienta (efecto Joule) y además se pierde algo de tensión a lo largo del cable. Elegir bien la sección es encontrar el cable <b>más económico</b> que cumpla a la vez tres condiciones:</p>
+<ul>
+<li><b>No calentarse en exceso.</b> Si el cable es demasiado fino, el aislamiento se deteriora y puede producirse un cortocircuito o un incendio. Es el <b>criterio de intensidad admisible</b>.</li>
+<li><b>Que llegue suficiente tensión a los receptores.</b> Si el cable es largo y fino, la tensión en el último enchufe baja y los aparatos funcionan mal. Es el <b>criterio de caída de tensión</b>.</li>
+<li><b>Que la protección pueda proteger al cable.</b> El interruptor automático (PIA) tiene que cortar antes de que el cable se dañe. Es la <b>coordinación cable–protección</b>.</li>
+</ul>
+<p>Además, el REBT fija para las viviendas unas <b>secciones mínimas</b> para cada circuito, que nunca se pueden reducir aunque los cálculos den un valor más pequeño.</p>
+<div class="caja azul"><b class="t">Regla de oro</b>La sección que se instala es la <b>mayor</b> de las obtenidas por los distintos criterios, y nunca menor que la mínima del reglamento.</div>
+
+<!-- ============================================================ 2 -->
+<div class="bloque">
+<h2>2. De la red a la vivienda: partes de la instalación</h2>
+<p>La energía llega a la vivienda recorriendo los siguientes elementos:</p>
+<table>
+<tr><th style="width:28%">Elemento</th><th>Función</th><th style="width:13%">ITC</th></tr>
+<tr><td>Acometida</td><td>Une la red de la compañía con la caja general de protección.</td><td>ITC-BT-11</td></tr>
+<tr><td>Caja General de Protección (CGP)</td><td>Aloja los fusibles de la línea general de alimentación.</td><td>ITC-BT-13</td></tr>
+<tr><td>Línea General de Alimentación (LGA)</td><td>Une la CGP con la centralización de contadores.</td><td>ITC-BT-14</td></tr>
+<tr><td>Contador</td><td>Mide la energía consumida por cada vivienda.</td><td>ITC-BT-16</td></tr>
+<tr><td>Derivación Individual (DI)</td><td>Une el contador con el cuadro de la vivienda.</td><td>ITC-BT-15</td></tr>
+<tr><td>Cuadro General de Mando y Protección (CGMP)</td><td>Contiene el IGA, el interruptor diferencial y los PIA de cada circuito. Desde aquí salen los circuitos interiores.</td><td>ITC-BT-17</td></tr>
+<tr><td>Circuitos interiores (C1, C2...)</td><td>Llevan la energía a cada punto de luz y a cada toma.</td><td>ITC-BT-25</td></tr>
+</table>
+</div>
+<p>Este documento trata de los <b>circuitos interiores</b>, que empiezan en el CGMP. Dentro del cuadro encontramos:</p>
+<ul>
+<li><b>IGA</b> (interruptor general automático): protege toda la instalación. Su calibre depende de la potencia contratada o prevista (25 A para electrificación básica).</li>
+<li><b>ID</b> (interruptor diferencial) de 30 mA: protege a las personas contra contactos indirectos.</li>
+<li><b>PIA</b> (pequeño interruptor automático o magnetotérmico): uno por circuito. Protege al cable de su circuito contra sobrecargas y cortocircuitos.</li>
+</ul>
+
+<!-- ============================================================ 3 -->
+<div class="bloque">
+<h2>3. Grado de electrificación y circuitos de la vivienda</h2>
+<p>La ITC-BT-10 define dos grados de electrificación:</p>
+<table>
+<tr><th style="width:12%">Grado</th><th style="width:20%">Potencia mínima prevista</th><th style="width:8%">IGA</th><th>Cuándo se aplica</th></tr>
+<tr><td>Básica</td><td>5.750 W a 230 V</td><td>25 A</td><td>Cubre los usos habituales de una vivienda sin calefacción ni aire acondicionado eléctricos.</td></tr>
+<tr><td>Elevada</td><td>9.200 W a 230 V</td><td>40 A</td><td>Superficie útil &gt; 160 m², o hay calefacción eléctrica, aire acondicionado, domótica, secadora, más de 30 puntos de luz o más de 20 tomas de uso general.</td></tr>
+</table>
+</div>
+<p><b>Circuitos de la electrificación básica</b> (obligatorios en toda vivienda): C1, C2, C3, C4 y C5.</p>
+<div class="bloque">
+<p><b>Circuitos adicionales de la electrificación elevada:</b></p>
+<ul>
+<li><b>C6</b>: circuito adicional del tipo C1, por cada 30 puntos de luz.</li>
+<li><b>C7</b>: circuito adicional del tipo C2, por cada 20 tomas de uso general o si la superficie útil de la vivienda es mayor de 160 m².</li>
+<li><b>C8</b>: calefacción eléctrica. <b>C9</b>: aire acondicionado. <b>C10</b>: secadora. <b>C11</b>: automatización, gestión técnica de la energía y seguridad.</li>
+<li><b>C12</b>: circuito adicional de C3, C4 o C5 cuando se superan sus tomas máximas (por ejemplo, cuando hay más de 6 tomas en baños y cocina).</li>
+</ul>
+</div>
+<div class="bloque">
+<h3>Características de cada circuito (ITC-BT-25, Tabla 1)</h3>
+<table>
+<tr><th style="width:7%">Circ.</th><th>Uso</th><th>P por toma (W)</th><th>F<sub>s</sub></th><th>F<sub>u</sub></th><th>PIA (A)</th><th>Máx. puntos</th><th>Sección (mm²)</th><th>Tubo Ø (mm)</th></tr>
+<tr><td class="c">C1</td><td>Iluminación</td><td>200</td><td>0,75</td><td>0,50</td><td>10</td><td>30</td><td>1,5</td><td>16</td></tr>
+<tr><td class="c">C2</td><td>Tomas de uso general y frigorífico</td><td>3450</td><td>0,20</td><td>0,25</td><td>16</td><td>20</td><td>2,5</td><td>20</td></tr>
+<tr><td class="c">C3</td><td>Cocina y horno</td><td>5400</td><td>0,50</td><td>0,75</td><td>25</td><td>2</td><td>6</td><td>25</td></tr>
+<tr><td class="c">C4</td><td>Lavadora, lavavajillas y termo eléctrico</td><td>3450</td><td>0,66</td><td>0,75</td><td>20</td><td>3</td><td>4</td><td>20</td></tr>
+<tr><td class="c">C5</td><td>Baño y tomas auxiliares de cocina</td><td>3450</td><td>0,40</td><td>0,50</td><td>16</td><td>6</td><td>2,5</td><td>20</td></tr>
+<tr><td class="c">C8</td><td>Calefacción eléctrica</td><td>5750</td><td>—</td><td>—</td><td>25</td><td>—</td><td>6</td><td>25</td></tr>
+<tr><td class="c">C9</td><td>Aire acondicionado</td><td>5750</td><td>—</td><td>—</td><td>25</td><td>—</td><td>6</td><td>25</td></tr>
+<tr><td class="c">C10</td><td>Secadora</td><td>3450</td><td>1,00</td><td>0,75</td><td>16</td><td>1</td><td>2,5</td><td>20</td></tr>
+<tr><td class="c">C11</td><td>Automatización, gestión técnica y seguridad</td><td>2000</td><td>—</td><td>—</td><td>10</td><td>—</td><td>1,5</td><td>16</td></tr>
+</table>
+<p class="nota">C8, C9 y C11 no tienen factores F<sub>s</sub> y F<sub>u</sub>: se calculan con la potencia del receptor que alimentan. La potencia de C8 y C9 depende del aparato; 5.750 W es el valor que se usa como referencia.</p>
+</div>
+
+<!-- ============================================================ 4 -->
+<div class="bloque">
+<h2>4. Número de puntos de utilización por dependencia</h2>
+<p>La ITC-BT-25 (Tabla 2) indica el número <b>mínimo</b> de puntos de luz y tomas que hay que poner en cada habitación. Esto es lo que nos da el valor de <b>n</b> para el cálculo. Resumen de los más importantes:</p>
+<table>
+<tr><th style="width:17%">Dependencia</th><th style="width:23%">C1 (luz)</th><th style="width:27%">C2 (tomas 16 A)</th><th>Otros circuitos</th></tr>
+<tr><td>Vestíbulo</td><td>1 punto de luz</td><td>1 toma</td><td>—</td></tr>
+<tr><td>Salón o sala de estar</td><td>1 punto hasta 10 m²; 2 si &gt; 10 m²</td><td>Mínimo 3; una por cada 6 m² (redondeando al entero superior)</td><td>C8 y C9: 1 toma hasta 10 m², 2 si &gt; 10 m²</td></tr>
+<tr><td>Dormitorios</td><td>1 punto hasta 10 m²; 2 si &gt; 10 m²</td><td>3 tomas</td><td>C8 y C9: 1 toma</td></tr>
+<tr><td>Baños</td><td>1 punto de luz</td><td>—</td><td>C5: 1 toma. C8: 1 toma</td></tr>
+<tr><td>Pasillos o distribuidores</td><td>1 punto cada 5 m de longitud</td><td>1 toma hasta 5 m de longitud (1 más por cada 5 m)</td><td>C8: 1 toma</td></tr>
+<tr><td>Cocina</td><td>1 punto hasta 10 m²; 2 si &gt; 10 m²</td><td>2 tomas (extractor y frigorífico)</td><td>C3: 1 toma 25 A. C4: 3 tomas. C5: 3 tomas sobre la encimera. C10: 1 toma (secadora)</td></tr>
+<tr><td>Terrazas y vestidores</td><td>1 punto hasta 10 m²; 2 si &gt; 10 m²</td><td>—</td><td>—</td></tr>
+<tr><td>Garaje unifamiliar</td><td>1 punto hasta 10 m²; 2 si &gt; 10 m²</td><td>1 toma hasta 10 m²; 2 si &gt; 10 m²</td><td>—</td></tr>
+</table>
+<p class="nota">Donde se prevea el televisor, la base debe ser múltiple, y cuenta como una sola base. Estos son valores mínimos: el proyectista puede poner más. Consultad la Tabla 2 completa de la ITC-BT-25.</p>
+</div>
+
+<!-- ============================================================ 5 -->
+<div class="bloque">
+<h2>5. Intensidad prevista de un circuito</h2>
+<p>Si sumáramos la potencia de todas las tomas, obtendríamos intensidades enormes. En la realidad no se enchufan todos los aparatos a la vez, ni cada aparato consume el máximo que admite la toma. Por eso la ITC-BT-25 usa dos factores:</p>
+<ul>
+<li><b>Factor de simultaneidad (F<sub>s</sub>)</b>: fracción de las tomas que se usan a la vez. En C2 es 0,2: de cada 5 tomas, de media solo se usa una al mismo tiempo.</li>
+<li><b>Factor de utilización (F<sub>u</sub>)</b>: fracción de la potencia de la toma que realmente consume el aparato conectado. En C2 es 0,25: un enchufe preparado para 3.450 W alimenta normalmente aparatos mucho más pequeños (lámpara, cargador, televisor...).</li>
+</ul>
+</div>
+<div class="bloque">
+<p>Primero se calcula la intensidad de un solo punto de utilización:</p>
+<p class="formula">I<sub>a</sub> = P / U</p>
+<p>Y después la intensidad prevista del circuito:</p>
+<p class="formula">I<sub>b</sub> = n · I<sub>a</sub> · F<sub>s</sub> · F<sub>u</sub></p>
+<p>donde <b>n</b> es el número de tomas o puntos de luz del circuito, <b>P</b> la potencia prevista por toma (Tabla 1) y <b>U</b> = 230 V.</p>
+</div>
+<div class="bloque">
+<div class="caja amarilla"><b class="t">Ejemplo: C2 con 14 tomas</b>Sin factores: 14 · 15 A = <b>210 A</b> (absurdo: el IGA de la vivienda es de 25 A).<br>Con factores: 14 · 15 · 0,2 · 0,25 = <b>10,50 A</b>.</div>
+<p>Para los circuitos de un solo receptor (C8, C9, C11) simplemente I<sub>b</sub> = P / U. Si el receptor es un motor o tiene factor de potencia cos φ, en monofásica: I<sub>b</sub> = P / (U · cos φ).</p>
+</div>
+
+<!-- ============================================================ 6 -->
+<div class="bloque">
+<h2>6. Criterio 1: intensidad admisible (calentamiento)</h2>
+<p>Cada sección de cable soporta una intensidad máxima permanente sin que su aislamiento se deteriore: es la <b>intensidad admisible I<sub>z</sub></b>. Depende de:</p>
+<ul>
+<li>El material del conductor (cobre o aluminio).</li>
+<li>El aislamiento: PVC (70 °C máximo) o XLPE/EPR (90 °C máximo).</li>
+<li>El número de conductores cargados: 2 en monofásica (fase y neutro), 3 en trifásica.</li>
+<li>El método de instalación: en tubo empotrado, en superficie, enterrado, al aire...</li>
+</ul>
+</div>
+<div class="bloque">
+<p>En viviendas lo habitual es cable <b>H07V-K</b> (cobre, aislamiento PVC, 450/750 V) dentro de tubo empotrado en obra, que corresponde al <b>método B</b> de la ITC-BT-19. Valores de referencia para 2 conductores cargados:</p>
+<table>
+<tr><th style="width:32%">Sección (mm²)</th><th>1,5</th><th>2,5</th><th>4</th><th>6</th><th>10</th></tr>
+<tr><td>I<sub>z</sub> (A), Cu, PVC, método B</td><td>15</td><td>21</td><td>27</td><td>36</td><td>50</td></tr>
+</table>
+<p class="nota">Valores orientativos de la ITC-BT-19 (Tabla 1). Para otros métodos de instalación o temperaturas ambiente distintas de 40 °C hay que usar la tabla completa y sus factores de corrección.</p>
+</div>
+<div class="bloque">
+<h3>Condición de coordinación</h3>
+<p>El cable debe aguantar la intensidad del circuito, y el PIA debe dispararse antes de que el cable se caliente. Se cumple si:</p>
+<p class="formula">I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub></p>
+<p>siendo I<sub>b</sub> la intensidad prevista, I<sub>n</sub> la intensidad nominal del PIA e I<sub>z</sub> la admisible del cable. Además, la intensidad convencional de disparo I<sub>2</sub> del PIA debe cumplir:</p>
+<p class="formula">I<sub>2</sub> ≤ 1,45 · I<sub>z</sub></p>
+<p>Para los PIA domésticos (UNE-EN 60898) I<sub>2</sub> = 1,45 · I<sub>n</sub>, así que esta segunda condición se cumple siempre que I<sub>n</sub> ≤ I<sub>z</sub>.</p>
+</div>
+<div class="caja amarilla"><b class="t">¿Por qué importa?</b>Si ponemos un PIA de 16 A a un cable de 1,5 mm² (I<sub>z</sub> = 15 A), el PIA dejaría pasar 16 A de forma permanente sin disparar, y el cable trabajaría por encima de su límite. <b>Por eso cada PIA va siempre asociado a una sección mínima.</b></div>
+
+<!-- ============================================================ 7 -->
+<div class="bloque">
+<h2>7. Criterio 2: caída de tensión</h2>
+<p>Todo conductor tiene resistencia: R = L / (γ · S). Al pasar corriente, parte de la tensión se queda en el cable y no llega al receptor. En una línea monofásica la corriente va por la fase y vuelve por el neutro, por eso la longitud se multiplica por 2:</p>
+<p class="formula">ΔU = 2 · L · I<sub>b</sub> · cos φ / (γ · S)</p>
+<p>o bien, en función de la potencia:</p>
+<p class="formula">ΔU = 2 · L · P / (γ · S · U)</p>
+</div>
+<table>
+<tr><th style="width:12%">Símbolo</th><th>Significado</th><th style="width:15%">Unidad</th></tr>
+<tr><td>ΔU</td><td>Caída de tensión</td><td>V</td></tr>
+<tr><td>L</td><td>Longitud del circuito, desde el cuadro hasta el punto más alejado</td><td>m</td></tr>
+<tr><td>I<sub>b</sub></td><td>Intensidad prevista del circuito</td><td>A</td></tr>
+<tr><td>cos φ</td><td>Factor de potencia (1 en receptores resistivos; en viviendas se toma 1)</td><td>—</td></tr>
+<tr><td>γ</td><td>Conductividad del cobre: 56 a 20 °C, 48 a 70 °C (PVC), 44 a 90 °C (XLPE)</td><td>m/(Ω·mm²)</td></tr>
+<tr><td>S</td><td>Sección del conductor</td><td>mm²</td></tr>
+</table>
+<p>Para expresarla en tanto por ciento: <b>ΔU % = ΔU / U · 100</b>.</p>
+<div class="bloque">
+<h3>Límites de caída de tensión</h3>
+<table>
+<tr><th>Tramo</th><th style="width:24%">Límite</th></tr>
+<tr><td>Circuitos interiores de la vivienda (desde el CGMP hasta cualquier punto)</td><td>3 % (6,9 V a 230 V)</td></tr>
+<tr><td>Derivación individual, contadores totalmente centralizados</td><td>1 %</td></tr>
+<tr><td>Derivación individual, contadores centralizados en más de un lugar</td><td>0,5 %</td></tr>
+<tr><td>Derivación individual, un solo usuario sin LGA (vivienda unifamiliar)</td><td>1,5 %</td></tr>
+</table>
+</div>
+<div class="bloque">
+<p>Para despejar la sección mínima por caída de tensión:</p>
+<p class="formula">S = 2 · L · I<sub>b</sub> · cos φ / (γ · ΔU<sub>máx</sub>)</p>
+<p>y se elige la sección comercial inmediatamente superior (1,5 · 2,5 · 4 · 6 · 10 · 16 · 25 mm²...).</p>
+</div>
+<div class="bloque">
+<h3>Cargas repartidas a lo largo del circuito</h3>
+<p>Suponer toda la carga al final del circuito es lo más cómodo y deja del lado de la seguridad. Si se quiere afinar, cuando las tomas están repartidas se usa el <b>momento eléctrico</b>: se suma cada intensidad multiplicada por su distancia al cuadro:</p>
+<p class="formula">ΔU = 2 · Σ (L<sub>i</sub> · I<sub>i</sub>) / (γ · S)</p>
+<p>En este curso usaremos el método de carga concentrada al final, que es el más sencillo y seguro.</p>
+</div>
+
+<!-- ============================================================ 8 -->
+<div class="bloque">
+<h2>8. Procedimiento de cálculo paso a paso</h2>
+<ol>
+<li><b>Identificar el circuito</b> (C1, C2...) y buscar sus datos en la Tabla 1 de la ITC-BT-25.</li>
+<li><b>Contar los puntos de utilización (n)</b> según la Tabla 2. Comprobar que no se supera el máximo del circuito; si se supera, añadir un circuito adicional (C6, C7 o C12).</li>
+<li><b>Calcular I<sub>a</sub></b> = P / U.</li>
+<li><b>Calcular I<sub>b</sub></b> = n · I<sub>a</sub> · F<sub>s</sub> · F<sub>u</sub>.</li>
+<li><b>Elegir la sección mínima</b> del reglamento para ese circuito.</li>
+<li><b>Comprobar el calentamiento</b>: I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub>.</li>
+<li><b>Comprobar la caída de tensión</b>: ΔU % ≤ 3 %. Si no cumple, aumentar la sección y volver a comprobar.</li>
+<li><b>Resultado</b>: PIA, sección (fase + neutro + protección) y diámetro del tubo.</li>
+</ol>
+</div>
+
+<!-- ============================================================ 9 -->
+<div class="bloque">
+<h2>9. Ejemplo resuelto completo: circuito C2</h2>
+<p><b>Enunciado.</b> Una vivienda con electrificación básica tiene el circuito C2 alimentando el vestíbulo, un pasillo de 7 m, un dormitorio de 14 m², otro de 10 m² y un salón-comedor de 28 m². La toma más alejada del cuadro está en el salón, a 20 m. Se instala cable H07V-K en tubo empotrado. Calcular el circuito.</p>
+<figure>
+<svg viewBox="0 0 640 175" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <rect x="2" y="4" width="118" height="130" fill="#e8f0f8" stroke="#1f5f99" stroke-width="1.2"/>
+  <text x="61" y="26" font-size="12" font-weight="bold" fill="#1f5f99" text-anchor="middle">CGMP</text>
+  <text x="61" y="50" font-size="9" text-anchor="middle">IGA 25 A</text>
+  <text x="61" y="72" font-size="9" text-anchor="middle">ID 40 A / 30 mA</text>
+  <text x="61" y="94" font-size="9" text-anchor="middle">PIA 16 A (C2)</text>
+  <line x1="120" y1="80" x2="636" y2="80" stroke="#222" stroke-width="1.5"/>
+  <text x="300" y="72" font-size="8.5" text-anchor="middle">C2: 3 × 2,5 mm² Cu H07V-K · tubo Ø20</text>
+  <text x="634" y="72" font-size="8.5" font-style="italic" text-anchor="end">L = 20 m</text>
+  <g font-size="8.5" text-anchor="middle">
+    <line x1="215" y1="80" x2="215" y2="112" stroke="#222" stroke-width="1.2"/><circle cx="215" cy="120" r="8" fill="#fff" stroke="#1f5f99" stroke-width="1.4"/>
+    <text x="215" y="146" font-weight="bold">Vestíbulo</text><text x="215" y="160">1 toma</text>
+    <line x1="315" y1="80" x2="315" y2="112" stroke="#222" stroke-width="1.2"/><circle cx="315" cy="120" r="8" fill="#fff" stroke="#1f5f99" stroke-width="1.4"/>
+    <text x="315" y="146" font-weight="bold">Pasillo</text><text x="315" y="160">2 tomas</text>
+    <line x1="415" y1="80" x2="415" y2="112" stroke="#222" stroke-width="1.2"/><circle cx="415" cy="120" r="8" fill="#fff" stroke="#1f5f99" stroke-width="1.4"/>
+    <text x="415" y="146" font-weight="bold">Dormitorio 1</text><text x="415" y="160">3 tomas</text>
+    <line x1="515" y1="80" x2="515" y2="112" stroke="#222" stroke-width="1.2"/><circle cx="515" cy="120" r="8" fill="#fff" stroke="#1f5f99" stroke-width="1.4"/>
+    <text x="515" y="146" font-weight="bold">Dormitorio 2</text><text x="515" y="160">3 tomas</text>
+    <line x1="610" y1="80" x2="610" y2="112" stroke="#222" stroke-width="1.2"/><circle cx="610" cy="120" r="8" fill="#fff" stroke="#1f5f99" stroke-width="1.4"/>
+    <text x="610" y="146" font-weight="bold">Salón</text><text x="610" y="160">5 tomas</text>
+  </g>
+</svg>
+</figure>
+</div>
+<div class="bloque">
+<h3>Paso 1: número de tomas</h3>
+<table>
+<tr><th style="width:30%">Dependencia</th><th>Criterio</th><th style="width:25%">Tomas</th></tr>
+<tr><td>Vestíbulo</td><td>1 toma</td><td>1</td></tr>
+<tr><td>Pasillo (7 m)</td><td>7 / 5 = 1,4 → 2</td><td>2</td></tr>
+<tr><td>Dormitorio 1 (14 m²)</td><td>3 tomas</td><td>3</td></tr>
+<tr><td>Dormitorio 2 (10 m²)</td><td>3 tomas</td><td>3</td></tr>
+<tr><td>Salón (28 m²)</td><td>28 / 6 = 4,67 → 5 (mínimo 3)</td><td>5</td></tr>
+<tr><td><b>Total</b></td><td></td><td><b>n = 14</b> (≤ 20, cumple)</td></tr>
+</table>
+</div>
+<div class="bloque">
+<h3>Paso 2: intensidades</h3>
+<p class="formula">I<sub>a</sub> = 3450 / 230 = 15 A</p>
+<p class="formula">I<sub>b</sub> = 14 · 15 · 0,2 · 0,25 = 10,50 A</p>
+<p>Potencia equivalente: 10,50 · 230 = 2415 W.</p>
+</div>
+<div class="bloque">
+<h3>Paso 3: sección mínima del reglamento</h3>
+<p>Para C2 la ITC-BT-25 exige <b>2,5 mm²</b> y un PIA de <b>16 A</b>.</p>
+</div>
+<div class="bloque">
+<h3>Paso 4: calentamiento</h3>
+<p>Cable de 2,5 mm², Cu, PVC, método B, 2 conductores: I<sub>z</sub> = 21 A.</p>
+<p class="formula">I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub> → 10,50 A ≤ 16 A ≤ 21 A CUMPLE</p>
+<p class="formula">I<sub>2</sub> = 1,45 · 16 = 23,2 A ≤ 1,45 · 21 = 30,45 A CUMPLE</p>
+</div>
+<div class="bloque">
+<h3>Paso 5: caída de tensión</h3>
+<p>Suponemos toda la carga al final del circuito (L = 20 m), γ = 48 y cos φ = 1:</p>
+<p class="formula">ΔU = 2 · 20 · 10,50 / (48 · 2,5) = 3,50 V</p>
+<p class="formula">ΔU % = 3,50 / 230 · 100 = 1,52 % ≤ 3 % CUMPLE</p>
+</div>
+<div class="caja verde"><b class="t">Resultado</b>Circuito C2 con 14 bases de 16 A 2P+T.<br>Protección: PIA de 16 A (curva C), aguas abajo del diferencial de 30 mA.<br>Conductores: 3 × 2,5 mm² Cu H07V-K (fase marrón, neutro azul, protección verde-amarillo).<br>Tubo: Ø 20 mm.</div>
+
+<!-- ============================================================ 10 -->
+<div class="bloque">
+<h2>10. Ejemplos resueltos del resto de circuitos</h2>
+<p>Con el mismo método se calculan los demás circuitos. En todos: cable H07V-K en tubo empotrado, γ = 48, cos φ = 1 y carga concentrada al final.</p>
+<table>
+<tr><th style="width:7%">Circ.</th><th style="width:24%">Datos</th><th>I<sub>a</sub> (A)</th><th style="width:20%">I<sub>b</sub> = n·I<sub>a</sub>·F<sub>s</sub>·F<sub>u</sub> (A)</th><th style="width:20%">PIA / S / I<sub>z</sub></th><th>ΔU (V)</th><th>ΔU %</th></tr>
+<tr><td class="c">C1</td><td>Iluminación con 22 puntos de luz, L = 18 m</td><td>0,87</td><td>22·0,87·0,75·0,50 = <b>7,17</b></td><td>10 A / 1,5 mm² / 15 A</td><td>3,59</td><td>1,56</td></tr>
+<tr><td class="c">C3</td><td>Cocina y horno, 2 tomas, L = 8 m</td><td>23,48</td><td>2·23,48·0,50·0,75 = <b>17,61</b></td><td>25 A / 6 mm² / 36 A</td><td>0,98</td><td>0,43</td></tr>
+<tr><td class="c">C4</td><td>Lavadora, lavavajillas y termo, 3 tomas, L = 10 m</td><td>15,00</td><td>3·15,00·0,66·0,75 = <b>22,28</b></td><td>20 A / 4 mm² / 27 A</td><td>2,32</td><td>1,01</td></tr>
+<tr><td class="c">C5</td><td>Baño y cocina, 5 tomas, L = 12 m</td><td>15,00</td><td>5·15,00·0,40·0,50 = <b>15,00</b></td><td>16 A / 2,5 mm² / 21 A</td><td>3,00</td><td>1,30</td></tr>
+<tr><td class="c">C10</td><td>Secadora, 1 toma, L = 9 m</td><td>15,00</td><td>1·15,00·1,00·0,75 = <b>11,25</b></td><td>16 A / 2,5 mm² / 21 A</td><td>1,69</td><td>0,73</td></tr>
+<tr><td class="c">C9</td><td>Aire acondicionado 5.750 W, L = 15 m</td><td>—</td><td>P / U = <b>25,00</b></td><td>25 A / 6 mm² / 36 A</td><td>2,60</td><td>1,13</td></tr>
+<tr><td class="c">C11</td><td>Domótica y alarma 2.000 W, L = 15 m</td><td>—</td><td>P / U = <b>8,70</b></td><td>10 A / 1,5 mm² / 15 A</td><td>3,62</td><td>1,58</td></tr>
+</table>
+<p>En todos los casos el cable queda protegido (I<sub>n</sub> ≤ I<sub>z</sub>) y la caída de tensión es menor del 3 %. Fíjate en C4: I<sub>b</sub> sale mayor que su PIA. Es un caso especial que se explica a continuación.</p>
+</div>
+<div class="caja amarilla"><b class="t">Atención: caso especial de C4 y C5</b>Si aplicamos la fórmula al máximo de tomas de <b>C4</b> (3 tomas) sale I<sub>b</sub> = 22,28 A, mayor que su PIA de 20 A. En <b>C5</b> con 6 tomas sale 18,00 A, mayor que su PIA de 16 A.<br>Es una incoherencia conocida de la ITC-BT-25. El reglamento fija igualmente esos PIA porque en la práctica lavadora, lavavajillas y termo raramente funcionan a pleno rendimiento a la vez. Lo importante es que el cable queda protegido: 20 A ≤ 27 A (4 mm²) y 16 A ≤ 21 A (2,5 mm²).<br>Por eso el reglamento permite dividir C4 en tres circuitos independientes de 16 A y 2,5 mm² (uno para cada aparato), que es la solución más habitual hoy en día.</div>
+
+<!-- ============================================================ 11 -->
+<div class="bloque">
+<h2>11. Otros aspectos: conductor de protección, colores y tubos</h2>
+<h3>Conductor de protección (tierra)</h3>
+<p>Todos los circuitos de la vivienda llevan conductor de protección. Según la ITC-BT-19, para secciones de fase de hasta 16 mm² el conductor de protección tiene <b>la misma sección que la fase</b>. Por eso un circuito C2 se describe como <b>3 × 2,5 mm²</b> (fase + neutro + protección).</p>
+</div>
+<div class="bloque">
+<h3>Colores de los conductores</h3>
+<table>
+<tr><th style="width:35%">Conductor</th><th>Color</th></tr>
+<tr><td>Fase</td><td>Marrón, negro o gris</td></tr>
+<tr><td>Neutro</td><td>Azul claro</td></tr>
+<tr><td>Protección (tierra)</td><td>Verde-amarillo (exclusivo para este uso)</td></tr>
+</table>
+</div>
+<div class="bloque">
+<h3>Tubos</h3>
+<p>El diámetro del tubo depende del número y sección de conductores (ITC-BT-21). En viviendas se usan los diámetros de la Tabla 1 de la ITC-BT-25: Ø16 mm para 1,5 mm², Ø20 mm para 2,5 y 4 mm², y Ø25 mm para 6 mm².</p>
+</div>
+<div class="bloque">
+<h3>Resumen: qué PIA y qué sección van juntos</h3>
+<table>
+<tr><th style="width:20%">PIA</th><th style="width:30%">Sección mínima</th><th>Circuitos</th></tr>
+<tr><td>10 A</td><td>1,5 mm²</td><td>C1, C6, C11</td></tr>
+<tr><td>16 A</td><td>2,5 mm²</td><td>C2, C5, C7, C10 (y C4 dividido)</td></tr>
+<tr><td>20 A</td><td>4 mm²</td><td>C4</td></tr>
+<tr><td>25 A</td><td>6 mm²</td><td>C3, C8, C9</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 12 -->
+<div class="bloque">
+<h2>12. Ejercicios propuestos</h2>
+<ol>
+<li>Un salón mide 40 m² y el pasillo 12 m de largo. ¿Cuántas tomas de C2 hay que poner en cada uno como mínimo?</li>
+<li>Con el circuito C2 del ejemplo resuelto (14 tomas, 2,5 mm²), ¿cuál es la longitud máxima que podría tener sin superar el 3 % de caída de tensión?</li>
+<li>Un circuito C2 tiene 20 tomas. Calcula I<sub>b</sub> y comprueba si el PIA de 16 A es adecuado.</li>
+<li>Una vivienda tiene 26 tomas de uso general. ¿Qué circuitos hay que instalar y cómo repartirías las tomas?</li>
+<li>Calcula el circuito C3 de una cocina con placa y horno (2 tomas), situada a 8 m del cuadro, con 6 mm².</li>
+<li>Un circuito C1 tiene 22 puntos de luz y mide 18 m. Calcula I<sub>b</sub> y la caída de tensión con 1,5 mm².</li>
+<li>Un alumno propone hacer el circuito C2 con cable de 1,5 mm² porque le sale I<sub>b</sub> = 10,5 A, menos de 15 A. ¿Por qué no es correcto?</li>
+<li>Un circuito C2 con 18 tomas tiene 45 m de longitud. Comprueba la caída de tensión con 2,5 mm². Si no cumple, ¿qué sección necesitas?</li>
+</ol>
+</div>
+<div class="bloque">
+<h3>Soluciones</h3>
+<ol>
+<li>Salón: 40 / 6 = 6,67 → <b>7 tomas</b>. Pasillo: 12 / 5 = 2,4 → <b>3 tomas</b>.</li>
+<li>L<sub>máx</sub> = 6,9 · 48 · 2,5 / (2 · 10,50) = <b>39,4 m</b>.</li>
+<li>I<sub>b</sub> = 20 · 15 · 0,2 · 0,25 = <b>15,00 A</b> ≤ 16 A ≤ 21 A. El PIA de 16 A es adecuado.</li>
+<li>Se supera el máximo de 20 tomas: hay que añadir un circuito <b>C7</b> (y la vivienda pasa a electrificación elevada). Por ejemplo, 13 tomas en C2 y 13 en C7.</li>
+<li>I<sub>a</sub> = 5400 / 230 = 23,48 A; I<sub>b</sub> = 2 · 23,48 · 0,5 · 0,75 = <b>17,61 A</b> ≤ 25 A ≤ 36 A. ΔU = 2 · 8 · 17,61 / (48 · 6) = 0,98 V = <b>0,43 %</b>. Cumple: PIA 25 A, 3 × 6 mm², tubo Ø25.</li>
+<li>I<sub>a</sub> = 200 / 230 = 0,87 A; I<sub>b</sub> = 22 · 0,87 · 0,75 · 0,5 = <b>7,17 A</b>. ΔU = 2 · 18 · 7,17 / (48 · 1,5) = 3,59 V = <b>1,56 %</b>. Cumple.</li>
+<li>Porque el PIA de C2 es de 16 A y el cable de 1,5 mm² solo aguanta 15 A: no se cumple I<sub>n</sub> ≤ I<sub>z</sub>. Además, el REBT exige 2,5 mm² como mínimo en C2.</li>
+<li>I<sub>b</sub> = 18 · 15 · 0,05 = 13,50 A. Con 2,5 mm²: ΔU = 2 · 45 · 13,50 / (48 · 2,5) = 10,12 V = <b>4,40 %</b>: no cumple. Con 4 mm²: ΔU = 6,33 V = <b>2,75 %</b>: cumple. Se instala 3 × 4 mm² con PIA de 16 A.</li>
+</ol>
+</div>
+<div class="caja azul"><b class="t">Para practicar</b>Podéis comprobar todos estos resultados con las simulaciones <b>calculo_tomas_C2.html</b> y <b>calculo_circuitos_vivienda.html</b>.</div>
+
+</body>
+</html>
