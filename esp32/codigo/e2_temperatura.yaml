@@ -1,0 +1,50 @@
+# E2 · Temperatura y humedad con un DHT22 en la página web
+esphome:
+  name: puesto1
+  friendly_name: Puesto 1
+
+esp32:
+  board: esp32dev
+
+logger:
+
+wifi:
+  ap:
+    ssid: "ESP32-PUESTO1"
+    password: "12345678"
+
+web_server:
+  port: 80
+
+# DHT22: patilla de datos a GPIO27 (con 10 kohm a 3V3 si el módulo no la lleva), VCC a 3V3, GND a GND
+sensor:
+  - platform: dht
+    model: DHT22
+    pin: GPIO27
+    update_interval: 5s
+    temperature:
+      name: "Temperatura"
+      id: temperatura
+      filters:
+        - sliding_window_moving_average:   # media de las 3 últimas medidas
+            window_size: 3
+            send_every: 1
+    humidity:
+      name: "Humedad"
+
+# Aviso: el LED de GPIO23 se enciende si la temperatura pasa de 26 ºC
+binary_sensor:
+  - platform: template
+    name: "Calor"
+    lambda: |-
+      return id(temperatura).state > 26.0;
+    on_press:
+      - switch.turn_on: led1
+    on_release:
+      - switch.turn_off: led1
+
+switch:
+  - platform: gpio
+    pin: GPIO23
+    id: led1
+    name: "LED aviso"

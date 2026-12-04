@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I2 · Leer el consumo de la campana · Taller de Electricidad y Electrónica</title>
+<style>
+  :root { --bg: #f6f4ef; --panel: #fff; --ink: #1d1d1f; --muted: #5d5d63; --accent: #b4471a; --esp: #c2255c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 19px; line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 32px; margin: 0 0 4px; line-height: 1.2; }
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  h3 { font-size: 20px; margin: 18px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  .kick { color: var(--esp); font-weight: bold; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+  .card { background: var(--panel); border-radius: 12px; padding: 20px; margin-bottom: 20px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); scroll-margin-top: 70px; }
+  .card p { margin: 0 0 12px; }
+  .card > :last-child { margin-bottom: 0; }
+  a { color: var(--accent); }
+  .big { display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--ink); color: #fff;
+         text-decoration: none; font-weight: bold; margin: 0 6px 6px 0; }
+  .big.alt { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { font-size: 16px; color: var(--muted); font-weight: normal; }
+  td.n { width: 64px; font-weight: bold; white-space: nowrap; }
+  td.blank { min-width: 120px; height: 38px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 16px; background: #f1ece3; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1e1f24; color: #e8e6e3; border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+        font-family: Consolas, "Courier New", monospace; font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
+  pre .c { color: #8fbf7f; }
+  .file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .file b { font-family: Consolas, "Courier New", monospace; font-size: 17px; }
+  .file button, .file a.dl { font: inherit; font-size: 16px; padding: 4px 12px; border-radius: 8px; border: 2px solid var(--ink);
+        background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  ol li, ul li { margin-bottom: 8px; }
+  .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+         background: var(--esp); color: #fff; font-size: 18px; margin-right: 6px; vertical-align: 2px; }
+  .idx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .idx a { background: var(--panel); border-radius: 12px; padding: 14px 16px; text-decoration: none; color: var(--ink);
+           font-weight: bold; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-bottom: 4px solid var(--esp); }
+  .idx a:hover, .idx a:focus-visible { background: #f1ece3; outline: none; }
+  .idx b { color: var(--esp); margin-right: 4px; }
+  .idx span { display: block; font-weight: normal; font-size: 16px; color: var(--muted); }
+  .note { background: #fff8e6; border-left: 4px solid #ffc83d; padding: 8px 12px; border-radius: 6px; }
+  .nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .idx { grid-template-columns: 1fr 1fr; } }
+  @media print { .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; } .file button, .nav, .noprint { display: none; }
+                 pre { background: #fff; color: #000; border: 1px solid #ccc; white-space: pre-wrap; } pre .c { color: #555; } }
+</style>
+<script src="../menu.js?v=21" defer></script>
+</head>
+<body>
+<div class="wrap">
+<div class="kick">ESP32 · 4. Domótica e IoT</div>
+<h1>I2 · Leer el consumo de la campana</h1>
+<p class="lead">Pedir datos a un Shelly 1PM (potencia y tensión) y usarlos en el ESP32: saber si la campana está funcionando.</p>
+<section class="card"><h2>Material</h2><p>ESP32 con un LED verde y uno rojo, WiFi del aula y el Shelly 1PM Gen3 de la campana.</p></section>
+<section class="card"><h2>Conexiones</h2><div class="tw"><table><thead><tr><th>Elemento</th><th>Patilla del ESP32</th><th>Notas</th></tr></thead><tbody><tr><td>LED verde</td><td><b>GPIO22</b></td><td>campana parada</td></tr><tr><td>LED rojo</td><td><b>GPIO23</b></td><td>campana funcionando</td></tr></tbody></table></div><p class="note" style="margin-top:12px">El ESP32 trabaja a <b>3,3 V</b>: nunca se conectan 5 V ni 12 V a un GPIO. Todas las masas (GND) unidas.</p></section>
+<section class="card"><h2>Montaje</h2><ol><li>Ver en el navegador la respuesta completa de <code>http://IP_DEL_1PM/rpc/Switch.GetStatus?id=0</code> y localizar <code>apower</code> y <code>voltage</code>.</li><li>Escribir la WiFi y la IP en el programa, cargarlo y encender la campana en cada velocidad.</li></ol></section>
+<section class="card"><h2>Programa</h2><p>Arduino IDE con el paquete «esp32» de Espressif (versión 3.x). Placa: «ESP32 Dev Module».</p><div class="file"><b>i2_consumo_shelly.ino</b> <a class="dl" href="codigo/i2_consumo_shelly/i2_consumo_shelly.ino" download>Descargar</a> <button data-copy="code0">Copiar</button></div><pre id="code0"><span class="c">// I2 · Leer el consumo de la campana (Shelly 1PM Gen3) y avisar con LEDs</span>
+<span class="c">// Cada 2 s pide  http://IP_SHELLY/rpc/Switch.GetStatus?id=0  y busca &quot;apower&quot; en la respuesta.</span>
+#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+
+const char* RED   = &quot;NOMBRE_DE_LA_RED&quot;;
+const char* CLAVE = &quot;CONTRASEÑA&quot;;
+const char* IP_SHELLY = &quot;192.168.1.84&quot;;   <span class="c">// IP del 1PM de la campana</span>
+
+const int LED_VERDE = 22;   <span class="c">// apagada (menos de 5 W)</span>
+const int LED_ROJO  = 23;   <span class="c">// funcionando</span>
+const float UMBRAL = 5.0;   <span class="c">// W</span>
+
+<span class="c">// Saca el número que sigue a &quot;clave&quot;: en un texto JSON sencillo</span>
+float valorJSON(const String&amp; json, const String&amp; clave) {
+  int i = json.indexOf(&quot;\&quot;&quot; + clave + &quot;\&quot;:&quot;);
+  if (i &lt; 0) return -1;
+  return json.substring(i + clave.length() + 3).toFloat();
+}
+
+void setup() {
+  pinMode(LED_VERDE, OUTPUT);
+  pinMode(LED_ROJO, OUTPUT);
+  Serial.begin(115200);
+  WiFi.begin(RED, CLAVE);
+  while (WiFi.status() != WL_CONNECTED) delay(300);
+  Serial.print(&quot;Conectado. Mi IP: &quot;);
+  Serial.println(WiFi.localIP());
+}
+
+void loop() {
+  HTTPClient http;
+  http.begin(&quot;http://&quot; + String(IP_SHELLY) + &quot;/rpc/Switch.GetStatus?id=0&quot;);
+  if (http.GET() == 200) {
+    String json = http.getString();
+    float potencia = valorJSON(json, &quot;apower&quot;);    <span class="c">// W</span>
+    float tension  = valorJSON(json, &quot;voltage&quot;);   <span class="c">// V</span>
+    Serial.print(&quot;Campana: &quot;);
+    Serial.print(potencia);
+    Serial.print(&quot; W   Red: &quot;);
+    Serial.print(tension);
+    Serial.println(&quot; V&quot;);
+    digitalWrite(LED_ROJO,  potencia &gt;= UMBRAL);
+    digitalWrite(LED_VERDE, potencia &lt; UMBRAL);
+  } else {
+    Serial.println(&quot;No responde el Shelly&quot;);
+  }
+  http.end();
+  delay(2000);
+}
+</pre></section>
+<section class="card"><h2>Cómo funciona</h2><ul><li><code>Switch.GetStatus</code> devuelve el estado del relé y las medidas: <code>apower</code> (W), <code>voltage</code> (V), <code>current</code> (A)…</li><li>La función <code>valorJSON</code> busca la clave y convierte en número lo que hay detrás. Para JSON más complicados se usa la librería ArduinoJson.</li><li>Midiendo la potencia se sabe en qué velocidad está la campana, aunque su mando sea el original.</li></ul></section>
+<section class="card"><h2>Hoja de resultados</h2><div class="tw"><table><thead><tr><th>Campana</th><th>Potencia (W)</th><th>Tensión (V)</th><th>LED</th></tr></thead><tbody><tr><td>Apagada</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>Velocidad 1</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>Velocidad 2</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>Velocidad 3</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr><tr><td>Luz de la campana</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody></table></div></section>
+<section class="card"><h2>Preguntas</h2><ol><li>Con los datos de la tabla, ¿qué umbrales pondrías para saber la velocidad?</li><li>Añade la corriente (<code>current</code>) y comprueba que P ≈ V · I. ¿Por qué no sale exacto? (Pista: factor de potencia.)</li><li>¿Cada cuánto conviene preguntar al Shelly? ¿Qué pasaría si se pregunta 100 veces por segundo?</li></ol></section>
+<div class="nav noprint"><a href="i1.html">← I1 · El ESP32 como mando de un Shelly</a><a href="i3.html">I3 · MQTT: publicar medidas y recibir órdenes →</a></div>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText)
+    .then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); });
+}));
+</script>
+</body>
+</html>

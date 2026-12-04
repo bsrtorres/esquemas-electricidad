@@ -1,0 +1,59 @@
+# E3 · Temporizador de escalera: cada pulsación enciende la luz 30 s
+# Relé con el montaje de PB18 (GPIO23 -> 220 ohm -> 2N7000). Pulsador en GPIO4 a GND.
+esphome:
+  name: puesto1
+  friendly_name: Puesto 1
+
+esp32:
+  board: esp32dev
+
+logger:
+
+wifi:
+  ap:
+    ssid: "ESP32-PUESTO1"
+    password: "12345678"
+
+web_server:
+  port: 80
+
+# Tiempo de encendido ajustable desde la web (de 5 a 120 s)
+number:
+  - platform: template
+    name: "Tiempo de escalera"
+    id: tiempo
+    unit_of_measurement: s
+    min_value: 5
+    max_value: 120
+    step: 5
+    initial_value: 30
+    optimistic: true
+    restore_value: true
+
+switch:
+  - platform: gpio
+    pin: GPIO23
+    id: rele
+    name: "Luz escalera"
+
+script:
+  - id: escalera
+    mode: restart              # si se pulsa otra vez, el tiempo vuelve a empezar
+    then:
+      - switch.turn_on: rele
+      - delay: !lambda "return id(tiempo).state * 1000;"
+      - switch.turn_off: rele
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO4
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    name: "Pulsador escalera"
+    filters:
+      - delayed_on: 20ms
+    on_press:
+      - script.execute: escalera

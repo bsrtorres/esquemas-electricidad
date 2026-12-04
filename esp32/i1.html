@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I1 · El ESP32 como mando de un Shelly · Taller de Electricidad y Electrónica</title>
+<style>
+  :root { --bg: #f6f4ef; --panel: #fff; --ink: #1d1d1f; --muted: #5d5d63; --accent: #b4471a; --esp: #c2255c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 19px; line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 32px; margin: 0 0 4px; line-height: 1.2; }
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  h3 { font-size: 20px; margin: 18px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  .kick { color: var(--esp); font-weight: bold; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+  .card { background: var(--panel); border-radius: 12px; padding: 20px; margin-bottom: 20px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); scroll-margin-top: 70px; }
+  .card p { margin: 0 0 12px; }
+  .card > :last-child { margin-bottom: 0; }
+  a { color: var(--accent); }
+  .big { display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--ink); color: #fff;
+         text-decoration: none; font-weight: bold; margin: 0 6px 6px 0; }
+  .big.alt { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { font-size: 16px; color: var(--muted); font-weight: normal; }
+  td.n { width: 64px; font-weight: bold; white-space: nowrap; }
+  td.blank { min-width: 120px; height: 38px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 16px; background: #f1ece3; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1e1f24; color: #e8e6e3; border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+        font-family: Consolas, "Courier New", monospace; font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
+  pre .c { color: #8fbf7f; }
+  .file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .file b { font-family: Consolas, "Courier New", monospace; font-size: 17px; }
+  .file button, .file a.dl { font: inherit; font-size: 16px; padding: 4px 12px; border-radius: 8px; border: 2px solid var(--ink);
+        background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  ol li, ul li { margin-bottom: 8px; }
+  .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+         background: var(--esp); color: #fff; font-size: 18px; margin-right: 6px; vertical-align: 2px; }
+  .idx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .idx a { background: var(--panel); border-radius: 12px; padding: 14px 16px; text-decoration: none; color: var(--ink);
+           font-weight: bold; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-bottom: 4px solid var(--esp); }
+  .idx a:hover, .idx a:focus-visible { background: #f1ece3; outline: none; }
+  .idx b { color: var(--esp); margin-right: 4px; }
+  .idx span { display: block; font-weight: normal; font-size: 16px; color: var(--muted); }
+  .note { background: #fff8e6; border-left: 4px solid #ffc83d; padding: 8px 12px; border-radius: 6px; }
+  .nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .idx { grid-template-columns: 1fr 1fr; } }
+  @media print { .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; } .file button, .nav, .noprint { display: none; }
+                 pre { background: #fff; color: #000; border: 1px solid #ccc; white-space: pre-wrap; } pre .c { color: #555; } }
+</style>
+<script src="../menu.js?v=21" defer></script>
+</head>
+<body>
+<div class="wrap">
+<div class="kick">ESP32 · 4. Domótica e IoT</div>
+<h1>I1 · El ESP32 como mando de un Shelly</h1>
+<p class="lead">Enviar órdenes a un Shelly del aula con su API local (RPC por HTTP): un pulsador conectado al ESP32 enciende y apaga una luz de la instalación.</p>
+<section class="card"><h2>Material</h2><p>ESP32 con el pulsador de B2 y un LED, WiFi del aula y un Shelly Gen2 o Gen3 (por ejemplo, el 1PM de la campana o un Shelly de prácticas).</p></section>
+<section class="card"><h2>Conexiones</h2><div class="tw"><table><thead><tr><th>Elemento</th><th>Patilla del ESP32</th><th>Notas</th></tr></thead><tbody><tr><td>Pulsador</td><td><b>GPIO4</b></td><td>el otro terminal a GND (pull-up interna)</td></tr><tr><td>LED de estado</td><td><b>GPIO23</b></td><td>220 Ω</td></tr><tr><td>LED de la placa</td><td><b>GPIO2</b></td><td>encendido = WiFi conectada</td></tr></tbody></table></div><p class="note" style="margin-top:12px">El ESP32 trabaja a <b>3,3 V</b>: nunca se conectan 5 V ni 12 V a un GPIO. Todas las masas (GND) unidas.</p></section>
+<section class="card"><h2>Montaje</h2><ol><li>Comprobar primero la orden desde el navegador del ordenador: <code>http://IP_DEL_SHELLY/rpc/Switch.Toggle?id=0</code>.</li><li>Escribir en el programa la red WiFi, la clave y la IP del Shelly (ver <a href='../ecosistema-domotico.html'>Red e IPs</a> en Domótica).</li><li>Cargar el programa y pulsar.</li></ol></section>
+<section class="card"><h2>Programa</h2><p>Arduino IDE con el paquete «esp32» de Espressif (versión 3.x). Placa: «ESP32 Dev Module».</p><div class="file"><b>i1_mando_shelly.ino</b> <a class="dl" href="codigo/i1_mando_shelly/i1_mando_shelly.ino" download>Descargar</a> <button data-copy="code0">Copiar</button></div><pre id="code0"><span class="c">// I1 · El ESP32 como mando de un Shelly (API local RPC por HTTP)</span>
+<span class="c">// Cada pulsación en GPIO4 envía  http://IP_SHELLY/rpc/Switch.Toggle?id=0</span>
+<span class="c">// El ESP32 y el Shelly tienen que estar en la misma red WiFi.</span>
+#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+
+const char* RED   = &quot;NOMBRE_DE_LA_RED&quot;;     <span class="c">// WiFi del aula</span>
+const char* CLAVE = &quot;CONTRASEÑA&quot;;
+const char* IP_SHELLY = &quot;192.168.1.80&quot;;     <span class="c">// IP del Shelly que vas a mandar</span>
+
+const int PULSADOR = 4;     <span class="c">// pulsador a GND</span>
+const int LED_WIFI = 2;     <span class="c">// LED de la placa: encendido = conectado</span>
+const int LED1 = 23;        <span class="c">// copia el estado del Shelly</span>
+
+bool anterior = HIGH;
+
+<span class="c">// Envía una orden RPC al Shelly y devuelve la respuesta (texto JSON)</span>
+String ordenShelly(const String&amp; metodo) {
+  HTTPClient http;
+  http.begin(&quot;http://&quot; + String(IP_SHELLY) + &quot;/rpc/&quot; + metodo);
+  int codigo = http.GET();
+  String respuesta = (codigo == 200) ? http.getString() : &quot;&quot;;
+  http.end();
+  Serial.print(metodo);
+  Serial.print(&quot; -&gt; &quot;);
+  Serial.println(codigo == 200 ? respuesta : &quot;ERROR &quot; + String(codigo));
+  return respuesta;
+}
+
+void setup() {
+  pinMode(PULSADOR, INPUT_PULLUP);
+  pinMode(LED_WIFI, OUTPUT);
+  pinMode(LED1, OUTPUT);
+  Serial.begin(115200);
+  WiFi.begin(RED, CLAVE);
+  Serial.print(&quot;Conectando&quot;);
+  while (WiFi.status() != WL_CONNECTED) { delay(300); Serial.print(&quot;.&quot;); }
+  digitalWrite(LED_WIFI, HIGH);
+  Serial.print(&quot;\nConectado. Mi IP: &quot;);
+  Serial.println(WiFi.localIP());
+}
+
+void loop() {
+  bool lectura = digitalRead(PULSADOR);
+  if (lectura == LOW &amp;&amp; anterior == HIGH) {           <span class="c">// se acaba de pulsar</span>
+    String r = ordenShelly(&quot;Switch.Toggle?id=0&quot;);     <span class="c">// cambia el relé</span>
+    <span class="c">// La respuesta dice cómo estaba ANTES: {&quot;was_on&quot;:false}</span>
+    if (r.indexOf(&quot;\&quot;was_on\&quot;:false&quot;) &gt;= 0) digitalWrite(LED1, HIGH);
+    if (r.indexOf(&quot;\&quot;was_on\&quot;:true&quot;)  &gt;= 0) digitalWrite(LED1, LOW);
+    delay(50);                                        <span class="c">// antirrebote</span>
+  }
+  anterior = lectura;
+  digitalWrite(LED_WIFI, WiFi.status() == WL_CONNECTED);
+}
+</pre></section>
+<section class="card"><h2>Cómo funciona</h2><ul><li>Los Shelly Gen2 y Gen3 aceptan órdenes por la red local sin pasar por la nube: <code>http://IP/rpc/Método?parámetros</code>.</li><li><code>Switch.Toggle?id=0</code> cambia el relé y responde con un texto JSON que dice cómo estaba antes: <code>{"was_on":false}</code>.</li><li>El programa busca ese texto con <code>indexOf</code> para encender o apagar el LED de estado.</li></ul></section>
+<section class="card"><h2>Hoja de resultados</h2><div class="tw"><table><thead><tr><th>Orden en el navegador</th><th>Respuesta del Shelly</th></tr></thead><tbody><tr><td>/rpc/Switch.GetStatus?id=0</td><td class="blank"></td></tr><tr><td>/rpc/Switch.Set?id=0&on=true</td><td class="blank"></td></tr><tr><td>/rpc/Switch.Set?id=0&on=false</td><td class="blank"></td></tr><tr><td>/rpc/Switch.Toggle?id=0</td><td class="blank"></td></tr></tbody></table></div></section>
+<section class="card"><h2>Preguntas</h2><ol><li>¿Qué pasa si se apaga el router? ¿Y si se apaga el servidor de Home Assistant?</li><li>Cambia el programa para que una pulsación larga (más de 1 s) apague siempre, en lugar de cambiar.</li><li>¿Por qué es importante que esta API solo funcione dentro de la red del aula?</li></ol></section>
+<div class="nav noprint"><a href="g11.html">← G11 · Semáforo de peatones (ejercicio 11)</a><a href="i2.html">I2 · Leer el consumo de la campana →</a></div>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText)
+    .then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); });
+}));
+</script>
+</body>
+</html>

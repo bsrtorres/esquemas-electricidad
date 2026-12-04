@@ -1,0 +1,40 @@
+# E1 · Primer nodo ESPHome: LED y pulsador con página web propia
+# Sin Home Assistant: el ESP32 crea su red WiFi y su página en http://192.168.4.1
+esphome:
+  name: puesto1                # cambia el número de puesto (solo minúsculas, números y guiones)
+  friendly_name: Puesto 1
+
+esp32:
+  board: esp32dev
+
+logger:
+
+wifi:
+  ap:
+    ssid: "ESP32-PUESTO1"
+    password: "12345678"
+
+web_server:
+  port: 80
+
+# El LED en GPIO23 aparece en la web como un interruptor
+switch:
+  - platform: gpio
+    pin: GPIO23
+    id: led1
+    name: "LED 1"
+
+# El pulsador en GPIO4 (a GND) aparece en la web y cambia el LED cada vez que se pulsa
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO4
+      mode:
+        input: true
+        pullup: true
+      inverted: true           # pulsado = 0 V, pero lo queremos ver como «ON»
+    name: "Pulsador"
+    filters:
+      - delayed_on: 20ms       # antirrebote
+    on_press:
+      - switch.toggle: led1

@@ -1,12 +1,12 @@
 # Taller de Electricidad y Electrónica
 
-Simuladores, esquemas para completar, cálculos de vivienda, automatismos, electrónica, domótica y GRAFCET.
+Simuladores, esquemas para completar, cálculos de vivienda, automatismos, electrónica, ESP32, domótica y GRAFCET.
 
 **Web:** https://bsrtorres.github.io/esquemas-electricidad/
 
 ## Contenido
 
-- `index.html`: portada con un botón de color por sección (Electrónica, Fichas vivienda, Automatismos, GRAFCET, Domótica, Simuladores y Cálculos).
+- `index.html`: portada con un botón de color por sección (Electrónica, Fichas vivienda, Automatismos, GRAFCET, ESP32, Domótica, Simuladores y Cálculos).
 
 - `menu.js`: menú común de todas las páginas. Al añadir una ficha o página nueva, añadirla también aquí. El apartado Electrónica enlaza a la web de prácticas de protoboard (https://bsrtorres.github.io/electronica-basica/); si se añade una práctica allí, añadirla también aquí.
 
@@ -19,6 +19,7 @@ Simuladores, esquemas para completar, cálculos de vivienda, automatismos, elect
 - `pdf/A3/`: esquemas 007–012 en A3 apaisado, con marco y cajetín.
 - `automatismos.html` y `pdf/automatismos/`: automatismos 014–023 (mando de motores con contactores), circuito de potencia y de mando para completar, cada uno con su solución. Juntos en `pdf/automatismos-014-023-A4.pdf` y `pdf/automatismos-014-023-A4-soluciones.pdf`.
 - `grafcet.html` y `grafcet/`: GRAFCET en tres apartados: ejemplos resueltos (1–7), simulaciones (animaciones de los 12 procesos y los ejemplos en PIC16F84 con Proteus) y ejercicios propuestos (8–12). El solucionario `grafcet/solucionario-grafcet-rs-logosoft.pdf` tiene las ecuaciones RS de los 12 y se genera desde `herramientas/solucionario-grafcet/` (`datos.py` con las ecuaciones, `test.py` las comprueba en un simulador de bloques RS y `generar.py` crea el PDF).
+- `esp32.html` y `esp32/`: prácticas con el ESP32 en cuatro bloques: 1 · Básicos (Arduino IDE), 2 · ESPHome, 3 · GRAFCET en el ESP32 (mismas ecuaciones RS que en LOGO!, con página web de la etapa activa) y 4 · Domótica e IoT (Shelly por HTTP y MQTT). El código está en `esp32/codigo/` y las fichas se generan con `herramientas/esp32/build_web.py` desde `practicas.py`; los programas GRAFCET salen de las ecuaciones del solucionario con `grafcet_esp32.py`, y `test.sh` comprueba todo el código.
 - `pic16f84.html` y `pic16f84/` (dentro del apartado Simulaciones de GRAFCET): los GRAFCET 1–7 programados para PIC16F84A (código .asm comentado, .hex para Proteus o para grabar el PIC, conexiones y componentes para simularlos en Proteus). La página y los programas se generan desde `herramientas/pic16f84/` a partir de una única descripción de cada GRAFCET.
 - `pdf/esquemas-001-006-A4.pdf` y `pdf/esquemas-007-012-A3.pdf`: todas las fichas de cada formato en un solo PDF.
 

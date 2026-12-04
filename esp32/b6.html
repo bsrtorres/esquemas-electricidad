@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B6 · Pulsador táctil sin componentes · Taller de Electricidad y Electrónica</title>
+<style>
+  :root { --bg: #f6f4ef; --panel: #fff; --ink: #1d1d1f; --muted: #5d5d63; --accent: #b4471a; --esp: #c2255c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 19px; line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 32px; margin: 0 0 4px; line-height: 1.2; }
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  h3 { font-size: 20px; margin: 18px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  .kick { color: var(--esp); font-weight: bold; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+  .card { background: var(--panel); border-radius: 12px; padding: 20px; margin-bottom: 20px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); scroll-margin-top: 70px; }
+  .card p { margin: 0 0 12px; }
+  .card > :last-child { margin-bottom: 0; }
+  a { color: var(--accent); }
+  .big { display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--ink); color: #fff;
+         text-decoration: none; font-weight: bold; margin: 0 6px 6px 0; }
+  .big.alt { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { font-size: 16px; color: var(--muted); font-weight: normal; }
+  td.n { width: 64px; font-weight: bold; white-space: nowrap; }
+  td.blank { min-width: 120px; height: 38px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 16px; background: #f1ece3; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1e1f24; color: #e8e6e3; border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+        font-family: Consolas, "Courier New", monospace; font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
+  pre .c { color: #8fbf7f; }
+  .file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .file b { font-family: Consolas, "Courier New", monospace; font-size: 17px; }
+  .file button, .file a.dl { font: inherit; font-size: 16px; padding: 4px 12px; border-radius: 8px; border: 2px solid var(--ink);
+        background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  ol li, ul li { margin-bottom: 8px; }
+  .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+         background: var(--esp); color: #fff; font-size: 18px; margin-right: 6px; vertical-align: 2px; }
+  .idx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .idx a { background: var(--panel); border-radius: 12px; padding: 14px 16px; text-decoration: none; color: var(--ink);
+           font-weight: bold; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-bottom: 4px solid var(--esp); }
+  .idx a:hover, .idx a:focus-visible { background: #f1ece3; outline: none; }
+  .idx b { color: var(--esp); margin-right: 4px; }
+  .idx span { display: block; font-weight: normal; font-size: 16px; color: var(--muted); }
+  .note { background: #fff8e6; border-left: 4px solid #ffc83d; padding: 8px 12px; border-radius: 6px; }
+  .nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .idx { grid-template-columns: 1fr 1fr; } }
+  @media print { .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; } .file button, .nav, .noprint { display: none; }
+                 pre { background: #fff; color: #000; border: 1px solid #ccc; white-space: pre-wrap; } pre .c { color: #555; } }
+</style>
+<script src="../menu.js?v=21" defer></script>
+</head>
+<body>
+<div class="wrap">
+<div class="kick">ESP32 · 1. Básicos</div>
+<h1>B6 · Pulsador táctil sin componentes</h1>
+<p class="lead">Usar los sensores táctiles capacitivos del ESP32 para hacer un pulsador con un cable o una moneda.</p>
+<section class="card"><h2>Material</h2><p>Montaje de B1, un cable rígido y una moneda o un trozo de papel de aluminio (opcional).</p></section>
+<section class="card"><h2>Conexiones</h2><div class="tw"><table><thead><tr><th>Elemento</th><th>Patilla del ESP32</th><th>Notas</th></tr></thead><tbody><tr><td>Cable o moneda</td><td><b>GPIO13</b></td><td>entrada táctil T4; nada más</td></tr><tr><td>LED1 (con 220 Ω en serie)</td><td><b>GPIO23</b></td><td>ánodo a la resistencia, cátodo a GND</td></tr></tbody></table></div><p class="note" style="margin-top:12px">El ESP32 trabaja a <b>3,3 V</b>: nunca se conectan 5 V ni 12 V a un GPIO. Todas las masas (GND) unidas.</p></section>
+<section class="card"><h2>Montaje</h2><ol><li>Conectar solo un cable a GPIO13. Se puede pegar una moneda o papel de aluminio en la punta.</li><li>Cargar el programa <b>sin tocar el cable</b>: al arrancar mide el valor en reposo.</li><li>Tocar el cable y observar el monitor serie.</li></ol></section>
+<section class="card"><h2>Programa</h2><p>Arduino IDE con el paquete «esp32» de Espressif (versión 3.x). Placa: «ESP32 Dev Module».</p><div class="file"><b>b6_tactil.ino</b> <a class="dl" href="codigo/b6_tactil/b6_tactil.ino" download>Descargar</a> <button data-copy="code0">Copiar</button></div><pre id="code0"><span class="c">// B6 · Pulsador táctil: el ESP32 nota el dedo sin ningún componente</span>
+<span class="c">// Un cable (o una moneda pegada a un cable) en GPIO13, que es la entrada táctil T4.</span>
+const int TACTIL = 13;
+const int LED1 = 23;
+
+uint32_t reposo = 0;        <span class="c">// valor sin tocar, medido al arrancar</span>
+bool encendido = false;
+bool tocandoAntes = false;
+
+void setup() {
+  pinMode(LED1, OUTPUT);
+  Serial.begin(115200);
+  delay(500);
+  for (int i = 0; i &lt; 10; i++) { reposo += touchRead(TACTIL); delay(20); }
+  reposo /= 10;
+  Serial.print(&quot;Valor sin tocar: &quot;);
+  Serial.println(reposo);
+}
+
+void loop() {
+  uint32_t valor = touchRead(TACTIL);     <span class="c">// al tocar, el valor BAJA</span>
+  bool tocando = valor &lt; reposo * 7 / 10; <span class="c">// menos del 70 % del reposo = dedo</span>
+  if (tocando &amp;&amp; !tocandoAntes) {         <span class="c">// cada toque cambia el LED (telerruptor)</span>
+    encendido = !encendido;
+    digitalWrite(LED1, encendido);
+  }
+  tocandoAntes = tocando;
+
+  Serial.print(&quot;touchRead: &quot;);
+  Serial.print(valor);
+  Serial.println(tocando ? &quot;  (tocando)&quot; : &quot;&quot;);
+  delay(100);
+}
+</pre></section>
+<section class="card"><h2>Cómo funciona</h2><ul><li>El dedo añade capacidad al cable. El ESP32 lo nota y <code>touchRead</code> <b>baja</b> (en el ESP32 clásico; en los S2 y S3 sube).</li><li>El programa considera que hay un dedo cuando el valor baja del 70 % del reposo.</li><li>Cada toque cambia el LED: es un telerruptor táctil.</li></ul></section>
+<section class="card"><h2>Hoja de resultados</h2><div class="tw"><table><thead><tr><th>Situación</th><th>touchRead</th></tr></thead><tbody><tr><td>Sin tocar</td><td class="blank"></td></tr><tr><td>Tocando el cable</td><td class="blank"></td></tr><tr><td>Tocando a través de un papel</td><td class="blank"></td></tr><tr><td>Tocando a través de un plástico de 2 mm</td><td class="blank"></td></tr><tr><td>Acercando la mano sin tocar</td><td class="blank"></td></tr></tbody></table></div></section>
+<section class="card"><h2>Preguntas</h2><ol><li>¿Funciona a través de un papel? ¿Y de un plástico? ¿Hasta qué grosor?</li><li>¿Por qué el programa mide el reposo al arrancar en lugar de usar un número fijo?</li><li>¿Dónde se usan los pulsadores táctiles? Pon tres ejemplos de aparatos.</li></ol></section>
+<div class="nav noprint"><a href="b5.html">← B5 · Luz automática con LDR e histéresis</a><a href="e1.html">E1 · Primer nodo ESPHome: LED y pulsador en una página web →</a></div>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText)
+    .then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500); });
+}));
+</script>
+</body>
+</html>
