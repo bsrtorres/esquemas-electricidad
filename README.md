@@ -18,7 +18,7 @@ Simuladores, esquemas para completar, cálculos de vivienda, automatismos, elect
 - `pdf/A4/`: esquemas 001–006 y 013 (telerruptor, con su solución) en A4 apaisado.
 - `pdf/A3/`: esquemas 007–012 en A3 apaisado, con marco y cajetín.
 - `automatismos.html` y `pdf/automatismos/`: automatismos 014–023 (mando de motores con contactores), circuito de potencia y de mando para completar, cada uno con su solución. Juntos en `pdf/automatismos-014-023-A4.pdf` y `pdf/automatismos-014-023-A4-soluciones.pdf`.
-- `grafcet.html` y `grafcet/`: GRAFCET en tres apartados: ejemplos resueltos (1–7, con solucionario), simulaciones (animaciones de los 12 procesos y los ejemplos en PIC16F84 con Proteus) y ejercicios propuestos (8–12).
+- `grafcet.html` y `grafcet/`: GRAFCET en tres apartados: ejemplos resueltos (1–7), simulaciones (animaciones de los 12 procesos y los ejemplos en PIC16F84 con Proteus) y ejercicios propuestos (8–12). El solucionario `grafcet/solucionario-grafcet-rs-logosoft.pdf` tiene las ecuaciones RS de los 12 y se genera desde `herramientas/solucionario-grafcet/` (`datos.py` con las ecuaciones, `test.py` las comprueba en un simulador de bloques RS y `generar.py` crea el PDF).
 - `pic16f84.html` y `pic16f84/` (dentro del apartado Simulaciones de GRAFCET): los GRAFCET 1–7 programados para PIC16F84A (código .asm comentado, .hex para Proteus o para grabar el PIC, conexiones y componentes para simularlos en Proteus). La página y los programas se generan desde `herramientas/pic16f84/` a partir de una única descripción de cada GRAFCET.
 - `pdf/esquemas-001-006-A4.pdf` y `pdf/esquemas-007-012-A3.pdf`: todas las fichas de cada formato en un solo PDF.
 

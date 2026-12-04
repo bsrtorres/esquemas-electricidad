@@ -83,7 +83,7 @@
       {t: "5 · Túnel de lavado", href: "grafcet/ejercicio5-tunel-lavado.html"},
       {t: "6 · Prensa neumática", href: "grafcet/ejercicio6-prensa.html"},
       {t: "7 · Puerta de garaje", href: "grafcet/ejercicio7-puerta-garaje.html"},
-      {t: "Solucionario GRAFCET con bloques RS", href: "grafcet/solucionario-grafcet-rs-logosoft.pdf"},
+      {t: "Solucionario GRAFCET (ejercicios 1 a 12)", href: "grafcet/solucionario-grafcet-rs-logosoft.pdf"},
       {h: "2 · Simulaciones"},
       {t: "Animaciones de los procesos", href: "grafcet/animaciones.html"},
       {t: "PIC16F84 y Proteus (ejemplos 1 a 7)", href: "pic16f84.html"},
