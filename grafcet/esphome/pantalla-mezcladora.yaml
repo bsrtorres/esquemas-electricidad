@@ -391,7 +391,7 @@ font:
   - file: "gfonts://Roboto"
     id: f12
     size: 12
-    glyphs: &glifos " !\"%()+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzáéíóúÁÉÍÓÚñÑ°·…"
+    glyphs: &glifos " !\"%()+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzáéíóúÁÉÍÓÚñÑüÜ°·…"
   - file: "gfonts://Roboto"
     id: f14
     size: 14
