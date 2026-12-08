@@ -23,13 +23,7 @@ CONTADORES = {       # n: (nombre, entrada Cnt, Reset, ON)
     5: ("C1", "X4", "X0 + I6", 2),
     10: ("C1", "X2", "X0 + I4", 3),
 }
-MEMORIAS = {         # n: [(nombre, Set, Reset)]  (se evalúan antes que las etapas)
-    # Ej. 4: en el solucionario el Reset es X0 + I10; como el Set también exige X0 y
-    # manda el Reset, la memoria no llegaría a activarse nunca. Se borra en reposo
-    # solo cuando no hay ninguna llamada pulsada.
-    4: [("Mem_P1", "X0 · I1 · I3", "(X0 · /I1 · /I2) + I10"),
-        ("Mem_P2", "X0 · I2 · I3", "(X0 · /I1 · /I2) + I10")],
-}
+MEMORIAS = {ex["n"]: ex["aux"] for ex in EJERCICIOS if "aux" in ex}   # RS auxiliares (se evalúan antes que las etapas)
 
 def js(expr):
     e = expr.replace("·", "&&").replace("+", "||")
@@ -219,10 +213,6 @@ def bloque(ex, m, tarjeta, titulo):
         h.append('<div class="enunciado-box" style="background:#fff3e0;border-left-color:#ffb74d">⚠️ Este ejercicio usa '
                  f'{m["imax"]} entradas y {m["nq"]} salidas. Un LOGO! 8 tiene 8 entradas y 4 salidas, así que hace falta '
                  'un módulo de ampliación (DM8 o DM16).</div>')
-    if n == 4:
-        h.append('<div class="enunciado-box" style="background:#fff3e0;border-left-color:#ffb74d">⚠️ En el flujo, las memorias '
-                 'Mem_P1 y Mem_P2 se borran con <code>(X0 · /I1 · /I2) + I10</code> en lugar de <code>X0 + I10</code>: con prioridad al '
-                 'Reset, una memoria que se activa en X0 y se borra con X0 no llegaría a activarse nunca.</div>')
     h.append(f'<p style="margin:12px 0 6px"><a href="nodered/{m["archivo"]}" download '
              'style="display:inline-block;background:#8f0000;color:#fff;text-decoration:none;font-weight:bold;'
              'padding:9px 14px;border-radius:7px;font-size:13px">⬇️ Descargar flujo de Node-RED (.json)</a></p>')

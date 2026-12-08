@@ -61,7 +61,7 @@ EJERCICIOS = [
     "n": 4, "titulo": "Montacargas Industrial de 3 Plantas (Memoria Auxiliar de Llamada)",
     "desc": "Con cabina en Planta Baja (<b>Fc_P0</b>) en <b>X0</b>, al pulsar llamada a <b>Planta 1 (B_P1)</b> o <b>Planta 2 (B_P2)</b>, cierra la puerta (<b>Q1 → Fc_PC</b>), sube (<b>Q2</b>) hasta la planta memorizada (<b>Fc_P1</b> o <b>Fc_P2</b>) y abre la puerta correspondiente (<b>Q3 → Fc_PA1</b> o <b>Q4 → Fc_PA2</b>). Descarga mediante cinta (<b>Q5</b>) durante <b>T1 (4 s)</b>, vuelve a cerrar puerta (<b>Q1 → Fc_PC</b>) y retorna bajando (<b>Q6 → Fc_P0</b>).",
     "es_titulo": "Asignación de E/S y Bloques Auxiliares",
-    "es": "I1 = B_P1 | I2 = B_P2 | I3 = Fc_P0 | I4 = Fc_P1 | I5 = Fc_P2 | I6 = Fc_PC | I7 = Fc_PA1 | I8 = Fc_PA2 | I10 = Reset | T1 = 4 s.<br><b>Memorias de destino:</b> <b>RS_M1 (Mem_P1):</b> Set = <code>X0 · I1 · I3</code>, Reset = <code>X0 + I10</code> (al retornar a X0).<br><b>RS_M2 (Mem_P2):</b> Set = <code>X0 · I2 · I3</code>, Reset = <code>X0 + I10</code>.<br><b>Salidas agrupadas por OR:</b> <code>Q1 (Cerrar puerta) = X1 + X7</code> | <code>Q2 (Subir cabina) = X2 + X4</code>.",
+    "es": "I1 = B_P1 | I2 = B_P2 | I3 = Fc_P0 | I4 = Fc_P1 | I5 = Fc_P2 | I6 = Fc_PC | I7 = Fc_PA1 | I8 = Fc_PA2 | I10 = Reset | T1 = 4 s.<br><b>Memorias de destino:</b> <b>RS_M1 (Mem_P1):</b> Set = <code>X0 · I1 · I3</code>, Reset = <code>(X0 · /I1 · /I2) + I10</code> (se borra en reposo cuando no hay ninguna llamada pulsada).<br><b>RS_M2 (Mem_P2):</b> Set = <code>X0 · I2 · I3</code>, Reset = <code>(X0 · /I1 · /I2) + I10</code>.<br><b>Salidas agrupadas por OR:</b> <code>Q1 (Cerrar puerta) = X1 + X7</code> | <code>Q2 (Subir cabina) = X2 + X4</code>.",
     "col": "Salida / Temporizador",
     "rs": [
       ("X0", "(X8 · I3) + I10 + M8", "X1", "Reposo (Borra Mem)"),
@@ -73,6 +73,13 @@ EJERCICIOS = [
       ("X6", "(X3 · I7) + (X5 · I8)", "X7 + I10", "Q5 (Cinta) + Trg T1"),
       ("X7", "X6 · T1", "X8 + I10", "Q1 (Cerrar puerta)"),
       ("X8", "X7 · I6", "X0 + I10", "Q6 (Bajar a P0)"),
+    ],
+    "aux": [
+      ("Mem_P1", "X0 · I1 · I3", "(X0 · /I1 · /I2) + I10"),
+      ("Mem_P2", "X0 · I2 · I3", "(X0 · /I1 · /I2) + I10"),
+    ],
+    "notas": [
+      "<b>Reset de las memorias:</b> la llamada se memoriza en <b>X0</b> (Set <code>X0 · I1 · I3</code>). Si el Reset fuera <code>X0 + I10</code>, en X0 el Set y el Reset valdrían 1 a la vez; como en LOGO! manda el Reset, la memoria no se activaría nunca y el montacargas se quedaría parado en <b>X1</b>. Por eso se borra en X0 solo cuando no hay ninguna llamada pulsada: <code>(X0 · /I1 · /I2) + I10</code>. Al volver a reposo, con los pulsadores ya soltados, las dos memorias quedan a 0 para la siguiente llamada.",
     ],
   },
   {

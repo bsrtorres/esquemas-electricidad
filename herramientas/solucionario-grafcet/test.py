@@ -60,6 +60,18 @@ class Cil:  # cilindro: posición 0..10
         if sale and not entra: s.p = min(10, s.p + 1)
         if entra and not sale: s.p = max(0, s.p - 1)
 
+class P4:  # cabina 0..20 (P0, P1, P2), puerta de cabina y puertas de planta
+    def __init__(s): s.cab = Cil(); s.cab.p = 0; s.pc = Cil(); s.pa1 = Cil(); s.pa2 = Cil(); s.k = 0
+    def paso(s, a):
+        sube = "X2" in a or "X4" in a; baja = "X8" in a
+        if sube: s.cab.p = min(20, s.cab.p + 1)
+        if baja: s.cab.p = max(0, s.cab.p - 1)
+        reposo = a == {"X0"} and s.cab.p == 0
+        s.pc.mueve("X1" in a or "X7" in a, "X3" in a or "X5" in a or reposo)
+        s.pa1.mueve("X3" in a, "X3" not in a); s.pa2.mueve("X5" in a, "X5" not in a)
+    def entradas(s, a, k): return {"I1": k in range(5, 8), "I2": k in range(200, 203), "I3": s.cab.p == 0, "I4": s.cab.p == 10,
+        "I5": s.cab.p == 20, "I6": s.pc.p == 10, "I7": s.pa1.p == 10, "I8": s.pa2.p == 10, "I10": False}
+
 class P6:
     def __init__(s): s.c = Cil()
     def paso(s, a): s.c.mueve("X1" in a, "X2" in a)
@@ -117,6 +129,8 @@ if __name__ == "__main__":
             fallos += not ok
             print(f"Ej {n:2} orden {'directo' if orden == 1 else 'inverso'}: {'OK' if ok else 'FALLO'}  {' → '.join(seq)}")
     
+    comprueba(4, P4, 400, ["X0", "X1", "X2", "X3", "X6", "X7", "X8", "X0", "X1", "X4", "X5", "X6", "X7", "X8", "X0"],
+              timers={"T1": ("X6", 20)}, extra=EX[4]["aux"])
     comprueba(6, P6, 100, ["X0", "X1", "X2", "X0", "X1", "X2", "X0"])
     comprueba(7, P7, 80, ["X0", "X1", "X2", "X3", "X0"], timers={"T1": ("X2", 5)})
     comprueba(8, P8, 80, ["X0", "X1", "X0", "X2", "X0"])
