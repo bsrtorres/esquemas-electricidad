@@ -1,0 +1,285 @@
+[
+ {
+  "id": "g3_tab",
+  "type": "tab",
+  "label": "GRAFCET 3 · Taladradora con Desahogo de Viruta",
+  "disabled": false,
+  "info": "Ejercicio 3 · Taladradora con Desahogo de Viruta (Divergencia Asimétrica).\n\nEl LOGO! 8 hace de tarjeta de E/S y Node-RED ejecuta el GRAFCET con las ecuaciones RS del solucionario.\n\nEntradas: I1 = M · I2 = S_Pieza · I3 = Fc0 · I4 = S_Prof · I5 = Fc1 · I6 = Fc2 · I7 = Fc3 · I8 = Fc4 · I9 = Fc5 · I10 = Reset\nSalidas: Q1 = Cerrar mordaza · Q2 = Giro + Bajada rápida · Q3 = Taladrado simple · Q4 = Subida desahogo · Q5 = Retorno arriba · Q6 = Abrir mordaza\n\nEn el programa del LOGO!: entradas de red NI1–NI6 apuntando a VM V0.0–V0.5 y conectadas a Q1–Q6. Conexión de servidor S7 con TSAP local 02.00 y remoto 01.00.\n\nEste ejercicio usa 10 entradas y 6 salidas: un LOGO! 8 solo tiene 8 entradas y 4 salidas, así que necesita un módulo de ampliación (DM8 o DM16)."
+ },
+ {
+  "id": "g3_ep",
+  "type": "s7 endpoint",
+  "transport": "iso-on-tcp",
+  "address": "192.168.0.3",
+  "port": "102",
+  "rack": "0",
+  "slot": "1",
+  "localtsaphi": "01",
+  "localtsaplo": "00",
+  "remotetsaphi": "02",
+  "remotetsaplo": "00",
+  "connmode": "tsap",
+  "adapter": "",
+  "busaddr": "2",
+  "cycletime": "200",
+  "timeout": "1500",
+  "name": "LOGO (GRAFCET 3)",
+  "vartable": [
+   {
+    "addr": "DB1,X923.0",
+    "name": "I1"
+   },
+   {
+    "addr": "DB1,X923.1",
+    "name": "I2"
+   },
+   {
+    "addr": "DB1,X923.2",
+    "name": "I3"
+   },
+   {
+    "addr": "DB1,X923.3",
+    "name": "I4"
+   },
+   {
+    "addr": "DB1,X923.4",
+    "name": "I5"
+   },
+   {
+    "addr": "DB1,X923.5",
+    "name": "I6"
+   },
+   {
+    "addr": "DB1,X923.6",
+    "name": "I7"
+   },
+   {
+    "addr": "DB1,X923.7",
+    "name": "I8"
+   },
+   {
+    "addr": "DB1,X924.0",
+    "name": "I9"
+   },
+   {
+    "addr": "DB1,X924.1",
+    "name": "I10"
+   },
+   {
+    "addr": "DB1,X0.0",
+    "name": "Q1_cmd"
+   },
+   {
+    "addr": "DB1,X0.1",
+    "name": "Q2_cmd"
+   },
+   {
+    "addr": "DB1,X0.2",
+    "name": "Q3_cmd"
+   },
+   {
+    "addr": "DB1,X0.3",
+    "name": "Q4_cmd"
+   },
+   {
+    "addr": "DB1,X0.4",
+    "name": "Q5_cmd"
+   },
+   {
+    "addr": "DB1,X0.5",
+    "name": "Q6_cmd"
+   }
+  ]
+ },
+ {
+  "id": "g3_cm1",
+  "type": "comment",
+  "z": "g3_tab",
+  "name": "GRAFCET 3 · Taladradora con Desahogo de Viruta",
+  "info": "Ejercicio 3 · Taladradora con Desahogo de Viruta (Divergencia Asimétrica).\n\nEl LOGO! 8 hace de tarjeta de E/S y Node-RED ejecuta el GRAFCET con las ecuaciones RS del solucionario.\n\nEntradas: I1 = M · I2 = S_Pieza · I3 = Fc0 · I4 = S_Prof · I5 = Fc1 · I6 = Fc2 · I7 = Fc3 · I8 = Fc4 · I9 = Fc5 · I10 = Reset\nSalidas: Q1 = Cerrar mordaza · Q2 = Giro + Bajada rápida · Q3 = Taladrado simple · Q4 = Subida desahogo · Q5 = Retorno arriba · Q6 = Abrir mordaza\n\nEn el programa del LOGO!: entradas de red NI1–NI6 apuntando a VM V0.0–V0.5 y conectadas a Q1–Q6. Conexión de servidor S7 con TSAP local 02.00 y remoto 01.00.\n\nEste ejercicio usa 10 entradas y 6 salidas: un LOGO! 8 solo tiene 8 entradas y 4 salidas, así que necesita un módulo de ampliación (DM8 o DM16).",
+  "x": 320,
+  "y": 40,
+  "wires": []
+ },
+ {
+  "id": "g3_cm2",
+  "type": "comment",
+  "z": "g3_tab",
+  "name": "Cambia la IP en el nodo de conexión. LOGO!: NI1–NI6 = V0.0–V0.5 → Q1–Q6 (con módulo de ampliación)",
+  "info": "",
+  "x": 380,
+  "y": 80,
+  "wires": []
+ },
+ {
+  "id": "g3_in",
+  "type": "s7 in",
+  "z": "g3_tab",
+  "endpoint": "g3_ep",
+  "mode": "all",
+  "variable": "",
+  "diff": false,
+  "name": "Leer LOGO (cada 200 ms)",
+  "x": 170,
+  "y": 180,
+  "wires": [
+   [
+    "g3_fn"
+   ]
+  ]
+ },
+ {
+  "id": "g3_rst",
+  "type": "inject",
+  "z": "g3_tab",
+  "name": "Reset GRAFCET (a X0)",
+  "props": [
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "reset",
+  "x": 170,
+  "y": 240,
+  "wires": [
+   [
+    "g3_fn"
+   ]
+  ]
+ },
+ {
+  "id": "g3_fn",
+  "type": "function",
+  "z": "g3_tab",
+  "name": "GRAFCET 3 (bloques RS)",
+  "func": "// GRAFCET ej. 3 · Taladradora con Desahogo de Viruta\n// Generado desde el solucionario (herramientas/solucionario-grafcet/nodered.py).\n// Bloques RS evaluados uno tras otro, prioridad al Reset y M8 en el primer ciclo, como en LOGO!.\n// Cada lectura llega cada 200 ms, así que las ecuaciones se repiten hasta que no cambia nada:\n// así no quedan dos etapas seguidas activas a la vez ni se pierde un Reset corto.\nconst ETAPAS = [\"X0\", \"X1\", \"X2\", \"X3\", \"X4\", \"X5\", \"X6\", \"X7\", \"X8\"];\nconst MEMORIAS = [];\nlet st = context.get('st');\nlet M8 = false;\nif (!st || msg.topic === 'reset') {\n    const inicio = !st;\n    st = { V: {}, t0: {}, cnt: {}, cprev: {} };\n    ETAPAS.concat(MEMORIAS).forEach(x => st.V[x] = false);\n    if (inicio) M8 = true; else st.V.X0 = true;   // botón Reset GRAFCET: a X0\n}\nconst V = st.V;\nif (msg.topic === 'reset') { context.set('st', st); return salidas(null); }\nconst p = msg.payload || {};\nif (typeof p.I1 !== 'boolean') return null;   // sin datos del LOGO!\nfor (let i = 1; i <= 16; i++) V['I' + i] = p['I' + i] === true;\nconst ahora = Date.now();\nconst rs = (q, s, r) => r ? false : (s ? true : q);   // bloque RS con prioridad al Reset\nfor (let vuelta = 0; vuelta < 10; vuelta++) {\n    const antes = JSON.stringify(V);\n    V.M8 = M8;\n    V.X0 = rs(V.X0, (V.X8 && V.I3) || V.I10 || V.M8     , V.X1);\n    V.X1 = rs(V.X1, V.X0 && V.I1 && V.I3 && V.I6 && V.I2, V.X2 || V.I10);\n    V.X2 = rs(V.X2, V.X1 && V.I5                        , V.X3 || V.X4 || V.I10);\n    V.X3 = rs(V.X3, V.X2 && V.I7 && !V.I4               , V.X7 || V.I10);\n    V.X4 = rs(V.X4, V.X2 && V.I7 && V.I4                , V.X5 || V.I10);\n    V.X5 = rs(V.X5, V.X4 && V.I8                        , V.X6 || V.I10);\n    V.X6 = rs(V.X6, V.X5 && V.I7                        , V.X7 || V.I10);\n    V.X7 = rs(V.X7, (V.X3 && V.I8) || (V.X6 && V.I9)    , V.X8 || V.I10);\n    V.X8 = rs(V.X8, V.X7 && V.I6                        , V.X0 || V.I10);\n    M8 = false;\n    if (JSON.stringify(V) === antes) break;\n}\ncontext.set('st', st);\nreturn salidas(p);\n\nfunction salidas(p) {\n    const Q = {\n        Q1: V.X1,\n        Q2: V.X2,\n        Q3: V.X3 || V.X4 || V.X6,\n        Q4: V.X5,\n        Q5: V.X7,\n        Q6: V.X8,\n    };\n    const prev = context.get('Q') || {};\n    const out = Object.keys(Q).map(k => prev[k] === Q[k] ? null : { topic: k, payload: Q[k] });\n    context.set('Q', Q);\n    const activas = ETAPAS.filter(x => V[x]).join(' + ') || 'ninguna';\n    node.status({ fill: activas === 'X0' ? 'grey' : 'green', shape: 'dot', text: 'Etapa: ' + activas });\n    let estado = null;\n    if (context.get('etapas') !== activas) {\n        context.set('etapas', activas);\n        const ent = {};\n        if (p) for (let i = 1; i <= 16; i++) if (('I' + i) in p) ent['I' + i] = p['I' + i];\n        estado = { topic: 'estado', payload: { etapas: activas, salidas: Q, entradas: p ? ent : 'reset manual' } };\n    }\n    return [...out, estado];\n}\n",
+  "outputs": 7,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "outputLabels": [
+   "Q1 Cerrar mordaza",
+   "Q2 Giro + Bajada rápida",
+   "Q3 Taladrado simple",
+   "Q4 Subida desahogo",
+   "Q5 Retorno arriba",
+   "Q6 Abrir mordaza",
+   "estado"
+  ],
+  "x": 430,
+  "y": 200,
+  "wires": [
+   [
+    "g3_q1"
+   ],
+   [
+    "g3_q2"
+   ],
+   [
+    "g3_q3"
+   ],
+   [
+    "g3_q4"
+   ],
+   [
+    "g3_q5"
+   ],
+   [
+    "g3_q6"
+   ],
+   [
+    "g3_dbg"
+   ]
+  ]
+ },
+ {
+  "id": "g3_q1",
+  "type": "s7 out",
+  "z": "g3_tab",
+  "endpoint": "g3_ep",
+  "variable": "Q1_cmd",
+  "name": "Q1 Cerrar mordaza · V0.0",
+  "x": 740,
+  "y": 140,
+  "wires": []
+ },
+ {
+  "id": "g3_q2",
+  "type": "s7 out",
+  "z": "g3_tab",
+  "endpoint": "g3_ep",
+  "variable": "Q2_cmd",
+  "name": "Q2 Giro + Bajada rápida · V0.1",
+  "x": 740,
+  "y": 180,
+  "wires": []
+ },
+ {
+  "id": "g3_q3",
+  "type": "s7 out",
+  "z": "g3_tab",
+  "endpoint": "g3_ep",
+  "variable": "Q3_cmd",
+  "name": "Q3 Taladrado simple · V0.2",
+  "x": 740,
+  "y": 220,
+  "wires": []
+ },
+ {
+  "id": "g3_q4",
+  "type": "s7 out",
+  "z": "g3_tab",
+  "endpoint": "g3_ep",
+  "variable": "Q4_cmd",
+  "name": "Q4 Subida desahogo · V0.3",
+  "x": 740,
+  "y": 260,
+  "wires": []
+ },
+ {
+  "id": "g3_q5",
+  "type": "s7 out",
+  "z": "g3_tab",
+  "endpoint": "g3_ep",
+  "variable": "Q5_cmd",
+  "name": "Q5 Retorno arriba · V0.4",
+  "x": 740,
+  "y": 300,
+  "wires": []
+ },
+ {
+  "id": "g3_q6",
+  "type": "s7 out",
+  "z": "g3_tab",
+  "endpoint": "g3_ep",
+  "variable": "Q6_cmd",
+  "name": "Q6 Abrir mordaza · V0.5",
+  "x": 740,
+  "y": 340,
+  "wires": []
+ },
+ {
+  "id": "g3_dbg",
+  "type": "debug",
+  "z": "g3_tab",
+  "name": "Etapas y E/S",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": false,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "",
+  "statusType": "auto",
+  "x": 710,
+  "y": 380,
+  "wires": []
+ }
+]
