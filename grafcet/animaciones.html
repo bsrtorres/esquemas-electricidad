@@ -71,6 +71,16 @@ svg{display:block;width:100%;height:auto}
 .clk{cursor:pointer}
 .nosol{display:none;background:#fffde7;border-left:4px solid #fbc02d;border-radius:6px;padding:14px;font-size:14px;line-height:1.5}
 .nosol a{color:#4c51bf;font-weight:700}
+/* MQTT */
+.mq{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px}
+.mq label{display:flex;flex-direction:column;gap:3px;font-weight:600;color:var(--muted)}
+.mq input{font:13px Consolas,monospace;border:1px solid #d1d5db;border-radius:6px;padding:6px 8px;color:var(--ink)}
+.mq .full{grid-column:1/-1}
+.mqst{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.mqst .dot{display:inline-block}
+.mqst.ok{color:#15803d}.mqst.ok .dot{background:#22a55a;box-shadow:0 0 8px #22a55a}
+.mqst.err{color:#b91c1c}.mqst.err .dot{background:#e53935}
+.mqtop{font:12px Consolas,monospace;background:#f3f4f6;border-radius:6px;padding:6px 8px;margin-top:8px;word-break:break-all}
 </style>
 <script src="../menu.js?v=22" defer></script>
 </head>
@@ -106,6 +116,17 @@ svg{display:block;width:100%;height:auto}
     <div class="card">
       <h2>Registro</h2>
       <div class="log" id="log"></div>
+    </div>
+    <div class="card" id="mqcard">
+      <h2>📡 MQTT · pantalla ESP32 <span class="mqst" id="mqst"><span class="dot"></span><span id="mqtxt">desconectado</span></span></h2>
+      <div class="mq">
+        <label class="full">Bróker (WebSocket)<input id="mqurl" spellcheck="false"></label>
+        <label>Prefijo de temas<input id="mqpre" spellcheck="false"></label>
+        <label>Envíos por segundo<input id="mqhz" type="number" min="1" max="20" step="1"></label>
+      </div>
+      <div class="controls"><button class="btn go" id="mqbtn">Conectar</button></div>
+      <div class="mqtop" id="mqtop"></div>
+      <div class="hint">El simulador publica en <b>estado</b> las etapas activas, las salidas Q, los sensores y el estado físico de la máquina (JSON). La pantalla puede mandar a <b>cmd</b>: <code>M</code> (o el pulsador del ejercicio), <code>RESET</code>, <code>PAUSA</code>, <code>AUTO=1</code>/<code>AUTO=0</code> y selectores como <code>S_Lav=1</code>.<br>Si abres esta página por <b>https</b>, el bróker tiene que ser <b>wss://</b>; con un Mosquitto del aula sin certificado, abre la página desde el propio ordenador o por http.<br>📟 Firmware ESPHome de la pantalla Waveshare 4,3" para la mezcladora: <a href="esphome/pantalla-mezcladora.yaml" download>pantalla-mezcladora.yaml</a>.</div>
     </div>
   </div>
 </main>
@@ -1134,6 +1155,7 @@ function loadEx(i){
   G=buildGrafcet(ex);
   addLog(`📂 ${ex.title}`);
   render(0);
+  if(typeof MQ!=='undefined'&&$('#mqpre').value)MQ.topics();
 }
 function render(dtReal){
   sim.ex.draw(sim.m,sim.Q,sim.S,sim,R);
@@ -1153,8 +1175,72 @@ function frame(now){
   render(dtReal);
   requestAnimationFrame(frame);
 }
+/* ---------- PUENTE MQTT (pantalla ESP32) ---------- */
+const MQ={c:null,lib:null,acc:0,ej:0,
+  get(k,d){try{return localStorage.getItem('mq_'+k)||d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem('mq_'+k,v);}catch(e){}},
+  base(){return `${$('#mqpre').value.trim().replace(/\/+$/,'')}/ej${EXS.indexOf(sim.ex)+1}`;},
+  status(t,cls){$('#mqtxt').textContent=t;$('#mqst').className='mqst '+(cls||'');},
+  topics(){const b=MQ.base();$('#mqtop').innerHTML=`publica → ${b}/estado<br>escucha ← ${b}/cmd`;},
+  load(){if(window.mqtt)return Promise.resolve();return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js';sc.onload=ok;sc.onerror=()=>ko(new Error('no se pudo cargar mqtt.js'));document.head.appendChild(sc);});},
+  async toggle(){
+    if(MQ.c){MQ.c.end(true);MQ.c=null;MQ.status('desconectado');$('#mqbtn').textContent='Conectar';$('#mqbtn').className='btn go';addLog('📡 MQTT desconectado');return;}
+    const url=$('#mqurl').value.trim();MQ.set('url',url);MQ.set('pre',$('#mqpre').value.trim());MQ.set('hz',$('#mqhz').value);
+    MQ.status('conectando…');
+    try{await MQ.load();}catch(e){MQ.status(e.message,'err');return;}
+    const c=mqtt.connect(url,{clientId:'grafcet-web-'+Math.random().toString(16).slice(2,8),reconnectPeriod:3000,connectTimeout:8000});
+    MQ.c=c;$('#mqbtn').textContent='Desconectar';$('#mqbtn').className='btn rst';
+    c.on('connect',()=>{MQ.status('conectado','ok');MQ.sub();addLog(`📡 MQTT conectado a ${url}`);});
+    c.on('reconnect',()=>MQ.status('reconectando…','err'));
+    c.on('error',e=>MQ.status('error: '+(e.message||e),'err'));
+    c.on('close',()=>{if(MQ.c)MQ.status('sin conexión','err');});
+    c.on('message',(t,p)=>MQ.cmd(String(p).trim()));
+  },
+  sub(){if(!MQ.c||!MQ.c.connected)return;if(MQ.subT)MQ.c.unsubscribe(MQ.subT);MQ.subT=MQ.base()+'/cmd';MQ.c.subscribe(MQ.subT);MQ.topics();},
+  cmd(p){
+    const ex=sim.ex,up=p.toUpperCase();addLog(`📡 Orden MQTT: ${p}`);
+    if(up==='RESET'){reset();return;}
+    if(up==='PAUSA'){sim.paused=!sim.paused;buildUI(ex);return;}
+    const kv=/^([A-Za-z_0-9]+)\s*=\s*(\S+)$/.exec(p);
+    if(kv){
+      if(kv[1].toUpperCase()==='AUTO'){sim.auto=kv[2]==='1';sim.autoWait=0;buildUI(ex);return;}
+      const s=(ex.selectors||[]).find(x=>x.k===kv[1]);
+      if(s&&s.opts.some(o=>o[0]===kv[2])){sim.sel[s.k]=kv[2];buildUI(ex);addLog(`🎚️ ${s.label} = ${kv[2]}`);}
+      return;
+    }
+    const keys=(ex.startButtons||[['M']]).map(b=>b[0]);
+    if(keys.includes(p))sim.press(p);
+  },
+  num(v){return typeof v==='boolean'?(v?1:0):(typeof v==='number'?Math.round(v*1000)/1000:v);},
+  payload(){
+    const ex=sim.ex,o={ej:EXS.indexOf(ex)+1,X:[...sim.act].sort((a,b)=>a-b),xm:0,t:Math.round(sim.t*100)/100,Q:{},S:{},m:{},sel:{},auto:sim.auto?1:0,pausa:sim.paused?1:0};
+    o.X.forEach(n=>o.xm|=(1<<n));
+    ex.outputs.forEach(([k])=>o.Q[k]=sim.Q[k]?1:0);
+    ex.inputs.forEach(([k])=>o.S[k]=sim.S[k]?1:0);
+    for(const k in sim.m){const v=sim.m[k];if(typeof v==='number'||typeof v==='boolean'||typeof v==='string')o.m[k]=MQ.num(v);}
+    for(const k in sim.sel)o.sel[k]=isNaN(+sim.sel[k])?sim.sel[k]:+sim.sel[k];
+    return JSON.stringify(o);
+  },
+  tick(dt){
+    if(!MQ.c||!MQ.c.connected)return;
+    const ej=EXS.indexOf(sim.ex);if(ej!==MQ.ej){MQ.ej=ej;MQ.sub();MQ.acc=1e9;}
+    MQ.acc+=dt;const per=1/Math.max(1,Math.min(20,+$('#mqhz').value||10));
+    if(MQ.acc<per)return;MQ.acc=0;
+    MQ.c.publish(MQ.base()+'/estado',MQ.payload());
+  },
+  init(){
+    $('#mqurl').value=MQ.get('url','wss://broker.hivemq.com:8884/mqtt');
+    $('#mqpre').value=MQ.get('pre','esquemas/aula1');
+    $('#mqhz').value=MQ.get('hz','10');
+    $('#mqbtn').onclick=MQ.toggle;
+    $('#mqpre').onchange=()=>{MQ.set('pre',$('#mqpre').value.trim());MQ.sub();MQ.topics();};
+    MQ.ej=EXS.indexOf(sim.ex);MQ.topics();
+    let lt=performance.now();setInterval(()=>{const n=performance.now();MQ.tick((n-lt)/1000);lt=n;},50);
+  }
+};
 const tabs=$('#tabs');EXS.forEach((ex,i)=>{const b=document.createElement('button');b.className='tab';b.textContent=ex.tab;b.onclick=()=>{loadEx(i);history.replaceState(null,'','#ej'+(i+1));};tabs.appendChild(b);});
 {const mh=/^#ej(\d+)$/.exec(location.hash),k=mh?+mh[1]-1:0;loadEx(k>=0&&k<EXS.length?k:0);}
+MQ.init();
 requestAnimationFrame(frame);
 </script>
 </body>
