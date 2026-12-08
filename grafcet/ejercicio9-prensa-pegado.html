@@ -80,6 +80,10 @@ ol.tareas { margin:0 0 14px; padding-left:20px; font-size:14px; line-height:1.6;
     <h3>🔗 La prensa con LOGO! 8.3 y Node-RED</h3>
     <div class="enunciado-box"><p>Montaje real del ejercicio con un <strong>LOGO! 8.3</strong> (8 entradas y 4 salidas) y <strong>Node-RED</strong>. El LOGO! hace de tarjeta de entradas y salidas y Node-RED ejecuta el GRAFCET con las mismas ecuaciones de los bloques RS.</p><p>Node-RED lee las entradas I1–I6 por Ethernet (protocolo S7) cada 200 ms y escribe en las marcas <strong>V0.0–V0.3</strong> del LOGO!. En el programa del LOGO!, cuatro entradas de red <strong>NI1–NI4</strong> leen esas marcas y activan <strong>Q1–Q4</strong>.</p></div>
     <div class="ilus"><img src="img/ejercicio9-nodered-flujo.png" alt="Flujo de Node-RED del ejercicio 9: lectura del LOGO!, bloque del GRAFCET y escritura en Q1 a Q4" style="width:100%;height:auto;display:block"></div>
+<!-- nodered -->
+<p style="margin:12px 0 6px"><a href="nodered/ejercicio9-prensa-pegado-nodered.json" download style="display:inline-block;background:#8f0000;color:#fff;text-decoration:none;font-weight:bold;padding:9px 14px;border-radius:7px;font-size:13px">⬇️ Descargar flujo de Node-RED (.json)</a></p>
+<p style="font-size:12.5px;line-height:1.5;margin:0">Para usarlo: instala <code>node-red-contrib-s7</code> (Menú → Gestionar paleta), importa el archivo (Menú → Importar), cambia la IP en el nodo de conexión y pulsa <b>Desplegar</b>. En LOGO!Soft Comfort crea una conexión de servidor S7 (TSAP local 02.00, remoto 01.00).</p>
+<!-- /nodered -->
   </div>
   <div class="nav"><a href="ejercicio8-cinta-clasificadora.html">← Ejercicio 8</a><a href="ejercicio10-remachadora.html">Ejercicio 10 →</a></div>
 </div>

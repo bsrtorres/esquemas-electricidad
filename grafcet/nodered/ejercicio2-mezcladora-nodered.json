@@ -1,0 +1,319 @@
+[
+ {
+  "id": "g2_tab",
+  "type": "tab",
+  "label": "GRAFCET 2 · Mezcladora y Dosificadora con Limpieza CIP",
+  "disabled": false,
+  "info": "Ejercicio 2 · Mezcladora y Dosificadora con Limpieza CIP (9 Etapas RS + Temporizadores).\n\nEl LOGO! 8 hace de tarjeta de E/S y Node-RED ejecuta el GRAFCET con las ecuaciones RS del solucionario.\n\nEntradas: I1 = M · I2 = B0 (Vacío) · I3 = B1 · I4 = S_Lav (Selector) · I5 = B2 · I6 = S_Temp · I7 = Fc_Env · I9 = Reset\nSalidas: Q1 = Válvula Prod. A · Q2 = Válvula Prod. B · Q3 = Mezcla · Q4 = Calefacción · Q5 = Dosificado envase · Q6 = Vapor CIP · Q7 = Aclarado · Q8 = Vaciado tanque\n\nEn el programa del LOGO!: entradas de red NI1–NI8 apuntando a VM V0.0–V0.7 y conectadas a Q1–Q8. Conexión de servidor S7 con TSAP local 02.00 y remoto 01.00.\n\nEste ejercicio usa 9 entradas y 8 salidas: un LOGO! 8 solo tiene 8 entradas y 4 salidas, así que necesita un módulo de ampliación (DM8 o DM16)."
+ },
+ {
+  "id": "g2_ep",
+  "type": "s7 endpoint",
+  "transport": "iso-on-tcp",
+  "address": "192.168.0.3",
+  "port": "102",
+  "rack": "0",
+  "slot": "1",
+  "localtsaphi": "01",
+  "localtsaplo": "00",
+  "remotetsaphi": "02",
+  "remotetsaplo": "00",
+  "connmode": "tsap",
+  "adapter": "",
+  "busaddr": "2",
+  "cycletime": "200",
+  "timeout": "1500",
+  "name": "LOGO (GRAFCET 2)",
+  "vartable": [
+   {
+    "addr": "DB1,X923.0",
+    "name": "I1"
+   },
+   {
+    "addr": "DB1,X923.1",
+    "name": "I2"
+   },
+   {
+    "addr": "DB1,X923.2",
+    "name": "I3"
+   },
+   {
+    "addr": "DB1,X923.3",
+    "name": "I4"
+   },
+   {
+    "addr": "DB1,X923.4",
+    "name": "I5"
+   },
+   {
+    "addr": "DB1,X923.5",
+    "name": "I6"
+   },
+   {
+    "addr": "DB1,X923.6",
+    "name": "I7"
+   },
+   {
+    "addr": "DB1,X923.7",
+    "name": "I8"
+   },
+   {
+    "addr": "DB1,X924.0",
+    "name": "I9"
+   },
+   {
+    "addr": "DB1,X0.0",
+    "name": "Q1_cmd"
+   },
+   {
+    "addr": "DB1,X0.1",
+    "name": "Q2_cmd"
+   },
+   {
+    "addr": "DB1,X0.2",
+    "name": "Q3_cmd"
+   },
+   {
+    "addr": "DB1,X0.3",
+    "name": "Q4_cmd"
+   },
+   {
+    "addr": "DB1,X0.4",
+    "name": "Q5_cmd"
+   },
+   {
+    "addr": "DB1,X0.5",
+    "name": "Q6_cmd"
+   },
+   {
+    "addr": "DB1,X0.6",
+    "name": "Q7_cmd"
+   },
+   {
+    "addr": "DB1,X0.7",
+    "name": "Q8_cmd"
+   }
+  ]
+ },
+ {
+  "id": "g2_cm1",
+  "type": "comment",
+  "z": "g2_tab",
+  "name": "GRAFCET 2 · Mezcladora y Dosificadora con Limpieza CIP",
+  "info": "Ejercicio 2 · Mezcladora y Dosificadora con Limpieza CIP (9 Etapas RS + Temporizadores).\n\nEl LOGO! 8 hace de tarjeta de E/S y Node-RED ejecuta el GRAFCET con las ecuaciones RS del solucionario.\n\nEntradas: I1 = M · I2 = B0 (Vacío) · I3 = B1 · I4 = S_Lav (Selector) · I5 = B2 · I6 = S_Temp · I7 = Fc_Env · I9 = Reset\nSalidas: Q1 = Válvula Prod. A · Q2 = Válvula Prod. B · Q3 = Mezcla · Q4 = Calefacción · Q5 = Dosificado envase · Q6 = Vapor CIP · Q7 = Aclarado · Q8 = Vaciado tanque\n\nEn el programa del LOGO!: entradas de red NI1–NI8 apuntando a VM V0.0–V0.7 y conectadas a Q1–Q8. Conexión de servidor S7 con TSAP local 02.00 y remoto 01.00.\n\nEste ejercicio usa 9 entradas y 8 salidas: un LOGO! 8 solo tiene 8 entradas y 4 salidas, así que necesita un módulo de ampliación (DM8 o DM16).",
+  "x": 320,
+  "y": 40,
+  "wires": []
+ },
+ {
+  "id": "g2_cm2",
+  "type": "comment",
+  "z": "g2_tab",
+  "name": "Cambia la IP en el nodo de conexión. LOGO!: NI1–NI8 = V0.0–V0.7 → Q1–Q8 (con módulo de ampliación)",
+  "info": "",
+  "x": 380,
+  "y": 80,
+  "wires": []
+ },
+ {
+  "id": "g2_in",
+  "type": "s7 in",
+  "z": "g2_tab",
+  "endpoint": "g2_ep",
+  "mode": "all",
+  "variable": "",
+  "diff": false,
+  "name": "Leer LOGO (cada 200 ms)",
+  "x": 170,
+  "y": 180,
+  "wires": [
+   [
+    "g2_fn"
+   ]
+  ]
+ },
+ {
+  "id": "g2_rst",
+  "type": "inject",
+  "z": "g2_tab",
+  "name": "Reset GRAFCET (a X0)",
+  "props": [
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "reset",
+  "x": 170,
+  "y": 240,
+  "wires": [
+   [
+    "g2_fn"
+   ]
+  ]
+ },
+ {
+  "id": "g2_fn",
+  "type": "function",
+  "z": "g2_tab",
+  "name": "GRAFCET 2 (bloques RS)",
+  "func": "// GRAFCET ej. 2 · Mezcladora y Dosificadora con Limpieza CIP\n// Generado desde el solucionario (herramientas/solucionario-grafcet/nodered.py).\n// Bloques RS evaluados uno tras otro, prioridad al Reset y M8 en el primer ciclo, como en LOGO!.\n// Cada lectura llega cada 200 ms, así que las ecuaciones se repiten hasta que no cambia nada:\n// así no quedan dos etapas seguidas activas a la vez ni se pierde un Reset corto.\nconst ETAPAS = [\"X0\", \"X1\", \"X2\", \"X3\", \"X4\", \"X5\", \"X6\", \"X7\", \"X8\"];\nconst MEMORIAS = [];\nlet st = context.get('st');\nlet M8 = false;\nif (!st || msg.topic === 'reset') {\n    const inicio = !st;\n    st = { V: {}, t0: {}, cnt: {}, cprev: {} };\n    ETAPAS.concat(MEMORIAS).forEach(x => st.V[x] = false);\n    if (inicio) M8 = true; else st.V.X0 = true;   // botón Reset GRAFCET: a X0\n}\nconst V = st.V;\nif (msg.topic === 'reset') { context.set('st', st); return salidas(null); }\nconst p = msg.payload || {};\nif (typeof p.I1 !== 'boolean') return null;   // sin datos del LOGO!\nfor (let i = 1; i <= 16; i++) V['I' + i] = p['I' + i] === true;\nconst ahora = Date.now();\nconst rs = (q, s, r) => r ? false : (s ? true : q);   // bloque RS con prioridad al Reset\nfor (let vuelta = 0; vuelta < 10; vuelta++) {\n    const antes = JSON.stringify(V);\n    V.M8 = M8;\n    // T1: retardo a la conexión de 5 s, disparado por X3\n    if (V.X3) { if (st.t0.T1 == null) st.t0.T1 = ahora; } else st.t0.T1 = null;\n    V.T1 = st.t0.T1 != null && ahora - st.t0.T1 >= 5000;\n    // T2: retardo a la conexión de 4 s, disparado por X6\n    if (V.X6) { if (st.t0.T2 == null) st.t0.T2 = ahora; } else st.t0.T2 = null;\n    V.T2 = st.t0.T2 != null && ahora - st.t0.T2 >= 4000;\n    // T3: retardo a la conexión de 3 s, disparado por X7\n    if (V.X7) { if (st.t0.T3 == null) st.t0.T3 = ahora; } else st.t0.T3 = null;\n    V.T3 = st.t0.T3 != null && ahora - st.t0.T3 >= 3000;\n    V.X0 = rs(V.X0, (V.X8 && V.I2) || V.I9 || V.M8  , V.X1);\n    V.X1 = rs(V.X1, V.X0 && V.I1 && V.I2            , V.X2 || V.I9);\n    V.X2 = rs(V.X2, V.X1 && V.I3                    , V.X3 || V.X6 || V.I9);\n    V.X3 = rs(V.X3, V.X2 && V.I5 && !V.I4           , V.X4 || V.I9);\n    V.X4 = rs(V.X4, V.X3 && V.T1                    , V.X5 || V.I9);\n    V.X5 = rs(V.X5, V.X4 && V.I6                    , V.X8 || V.I9);\n    V.X6 = rs(V.X6, V.X2 && V.I5 && V.I4            , V.X7 || V.I9);\n    V.X7 = rs(V.X7, V.X6 && V.T2                    , V.X8 || V.I9);\n    V.X8 = rs(V.X8, (V.X5 && V.I7) || (V.X7 && V.T3), V.X0 || V.I9);\n    M8 = false;\n    if (JSON.stringify(V) === antes) break;\n}\ncontext.set('st', st);\nreturn salidas(p);\n\nfunction salidas(p) {\n    const Q = {\n        Q1: V.X1,\n        Q2: V.X2,\n        Q3: V.X3,\n        Q4: V.X4,\n        Q5: V.X5,\n        Q6: V.X6,\n        Q7: V.X7,\n        Q8: V.X8,\n    };\n    const prev = context.get('Q') || {};\n    const out = Object.keys(Q).map(k => prev[k] === Q[k] ? null : { topic: k, payload: Q[k] });\n    context.set('Q', Q);\n    const activas = ETAPAS.filter(x => V[x]).join(' + ') || 'ninguna';\n    node.status({ fill: activas === 'X0' ? 'grey' : 'green', shape: 'dot', text: 'Etapa: ' + activas });\n    let estado = null;\n    if (context.get('etapas') !== activas) {\n        context.set('etapas', activas);\n        const ent = {};\n        if (p) for (let i = 1; i <= 16; i++) if (('I' + i) in p) ent['I' + i] = p['I' + i];\n        estado = { topic: 'estado', payload: { etapas: activas, salidas: Q, entradas: p ? ent : 'reset manual' } };\n    }\n    return [...out, estado];\n}\n",
+  "outputs": 9,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "outputLabels": [
+   "Q1 Válvula Prod. A",
+   "Q2 Válvula Prod. B",
+   "Q3 Mezcla",
+   "Q4 Calefacción",
+   "Q5 Dosificado envase",
+   "Q6 Vapor CIP",
+   "Q7 Aclarado",
+   "Q8 Vaciado tanque",
+   "estado"
+  ],
+  "x": 430,
+  "y": 200,
+  "wires": [
+   [
+    "g2_q1"
+   ],
+   [
+    "g2_q2"
+   ],
+   [
+    "g2_q3"
+   ],
+   [
+    "g2_q4"
+   ],
+   [
+    "g2_q5"
+   ],
+   [
+    "g2_q6"
+   ],
+   [
+    "g2_q7"
+   ],
+   [
+    "g2_q8"
+   ],
+   [
+    "g2_dbg"
+   ]
+  ]
+ },
+ {
+  "id": "g2_q1",
+  "type": "s7 out",
+  "z": "g2_tab",
+  "endpoint": "g2_ep",
+  "variable": "Q1_cmd",
+  "name": "Q1 Válvula Prod. A · V0.0",
+  "x": 740,
+  "y": 140,
+  "wires": []
+ },
+ {
+  "id": "g2_q2",
+  "type": "s7 out",
+  "z": "g2_tab",
+  "endpoint": "g2_ep",
+  "variable": "Q2_cmd",
+  "name": "Q2 Válvula Prod. B · V0.1",
+  "x": 740,
+  "y": 180,
+  "wires": []
+ },
+ {
+  "id": "g2_q3",
+  "type": "s7 out",
+  "z": "g2_tab",
+  "endpoint": "g2_ep",
+  "variable": "Q3_cmd",
+  "name": "Q3 Mezcla · V0.2",
+  "x": 740,
+  "y": 220,
+  "wires": []
+ },
+ {
+  "id": "g2_q4",
+  "type": "s7 out",
+  "z": "g2_tab",
+  "endpoint": "g2_ep",
+  "variable": "Q4_cmd",
+  "name": "Q4 Calefacción · V0.3",
+  "x": 740,
+  "y": 260,
+  "wires": []
+ },
+ {
+  "id": "g2_q5",
+  "type": "s7 out",
+  "z": "g2_tab",
+  "endpoint": "g2_ep",
+  "variable": "Q5_cmd",
+  "name": "Q5 Dosificado envase · V0.4",
+  "x": 740,
+  "y": 300,
+  "wires": []
+ },
+ {
+  "id": "g2_q6",
+  "type": "s7 out",
+  "z": "g2_tab",
+  "endpoint": "g2_ep",
+  "variable": "Q6_cmd",
+  "name": "Q6 Vapor CIP · V0.5",
+  "x": 740,
+  "y": 340,
+  "wires": []
+ },
+ {
+  "id": "g2_q7",
+  "type": "s7 out",
+  "z": "g2_tab",
+  "endpoint": "g2_ep",
+  "variable": "Q7_cmd",
+  "name": "Q7 Aclarado · V0.6",
+  "x": 740,
+  "y": 380,
+  "wires": []
+ },
+ {
+  "id": "g2_q8",
+  "type": "s7 out",
+  "z": "g2_tab",
+  "endpoint": "g2_ep",
+  "variable": "Q8_cmd",
+  "name": "Q8 Vaciado tanque · V0.7",
+  "x": 740,
+  "y": 420,
+  "wires": []
+ },
+ {
+  "id": "g2_dbg",
+  "type": "debug",
+  "z": "g2_tab",
+  "name": "Etapas y E/S",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": false,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "",
+  "statusType": "auto",
+  "x": 710,
+  "y": 460,
+  "wires": []
+ }
+]
