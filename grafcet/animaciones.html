@@ -1177,8 +1177,8 @@ function frame(now){
 }
 /* ---------- PUENTE MQTT (pantalla ESP32) ---------- */
 const MQ={c:null,lib:null,acc:0,ej:0,
-  get(k,d){try{return localStorage.getItem('mq_'+k)||d;}catch(e){return d;}},
-  set(k,v){try{localStorage.setItem('mq_'+k,v);}catch(e){}},
+  get(k,d){try{return localStorage.getItem('mqe_'+k)||d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem('mqe_'+k,v);}catch(e){}},
   base(){return `${$('#mqpre').value.trim().replace(/\/+$/,'')}/ej${EXS.indexOf(sim.ex)+1}`;},
   status(t,cls){$('#mqtxt').textContent=t;$('#mqst').className='mqst '+(cls||'');},
   topics(){const b=MQ.base();$('#mqtop').innerHTML=`publica → ${b}/estado<br>escucha ← ${b}/cmd`;},
@@ -1229,8 +1229,8 @@ const MQ={c:null,lib:null,acc:0,ej:0,
     MQ.c.publish(MQ.base()+'/estado',MQ.payload());
   },
   init(){
-    $('#mqurl').value=MQ.get('url','wss://broker.hivemq.com:8884/mqtt');
-    $('#mqpre').value=MQ.get('pre','esquemas/aula1');
+    $('#mqurl').value=MQ.get('url','wss://broker.emqx.io:8084/mqtt');
+    $('#mqpre').value=MQ.get('pre','aula-bsr-68b89e11e9/grafcet');
     $('#mqhz').value=MQ.get('hz','10');
     $('#mqbtn').onclick=MQ.toggle;
     $('#mqpre').onchange=()=>{MQ.set('pre',$('#mqpre').value.trim());MQ.sub();MQ.topics();};
