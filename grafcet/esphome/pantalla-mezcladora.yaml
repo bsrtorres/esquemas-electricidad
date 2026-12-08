@@ -13,9 +13,12 @@
 # =====================================================================
 substitutions:
   nombre: pantalla-mezcladora
-  broker: broker.hivemq.com      # o la IP del Mosquitto del aula
-  puerto: "1883"
-  prefijo: esquemas/aula1        # igual que en el simulador web
+  # Bróker público EMQX por WebSocket cifrado (wss, puerto 8084), igual que el
+  # simulador web. grabar_mezcladora.bat pone aquí la IP de broker.emqx.io
+  # averiguada desde el PC, para no depender del DNS de la WiFi del aula.
+  broker: broker.emqx.io
+  puerto: "8084"
+  prefijo: aula-bsr-68b89e11e9/grafcet   # temas propios: igual en el simulador web
 
 esphome:
   name: ${nombre}
@@ -39,8 +42,20 @@ ota:
   - platform: esphome
 
 wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
+  # Sin ahorro de energía: más estable con el punto de acceso del móvil
+  power_save_mode: none
+  # Se conecta a la red con más señal de esta lista. La pantalla necesita
+  # una WiFi con salida a internet para llegar al bróker público.
+  networks:
+    - ssid: !secret wifi_casa_ssid
+      password: !secret wifi_casa_password
+      priority: 10
+    - ssid: !secret wifi_eca_ssid
+      password: !secret wifi_eca_password
+      priority: 10
+    - ssid: !secret wifi_ssid          # CLASEC1: sin salida a internet
+      password: !secret wifi_password
+      priority: 0
   ap:
     ssid: "Mezcladora Fallback"
 
@@ -52,6 +67,11 @@ captive_portal:
 mqtt:
   broker: ${broker}
   port: ${puerto}
+  transport: wss
+  ws_path: /mqtt
+  # Se conecta por IP (sin DNS), así que el certificado no coincide con el nombre:
+  # el tráfico va cifrado pero sin comprobar el certificado.
+  verify_ssl: false
   discovery: false
   log_topic: null
   on_json_message:
@@ -114,18 +134,39 @@ display:
   - platform: mipi_rgb
     model: ESP32-S3-TOUCH-LCD-4.3
     id: lcd
-    update_interval: 120ms
+    update_interval: 100ms
+    # La imagen se guarda entre fotogramas: no se borra en cada actualización.
+    auto_clear_enabled: false
     lambda: |-
-      // ---------------- utilidades ----------------
+      // =========================================================
+      //  Dibujo optimizado: la pantalla entera solo se repinta
+      //  cuando cambia el estado (etapas, Q, sensores, botones).
+      //  El resto del tiempo solo las zonas que se mueven.
+      // =========================================================
       const bool Q1 = id(qmask) & (1<<1), Q2 = id(qmask) & (1<<2), Q3 = id(qmask) & (1<<3), Q4 = id(qmask) & (1<<4);
       const bool Q5 = id(qmask) & (1<<5), Q6 = id(qmask) & (1<<6), Q7 = id(qmask) & (1<<7), Q8 = id(qmask) & (1<<8);
       const bool B0 = id(smask) & 1, B1 = id(smask) & 2, B2 = id(smask) & 4, STEMP = id(smask) & 8, FCENV = id(smask) & 16;
       const bool CIP = id(smask) & 32;
-      const bool online = id(rx_ms) != 0 && (millis() - id(rx_ms)) < 2500;
       const uint32_t now = millis();
+      const bool online = id(rx_ms) != 0 && (now - id(rx_ms)) < 2500;
       const int fase = (now / 30) % 24;              // desplazamiento del flujo
-      static float ang = 0;                          // ángulo del agitador
-      if (Q3 && online) ang += 0.55f;
+
+      // giro del agitador según el tiempo real (no según los fotogramas)
+      static uint32_t prev_ms = 0;
+      float dt = prev_ms ? (now - prev_ms) / 1000.0f : 0.0f;
+      prev_ms = now;
+      if (dt > 0.5f) dt = 0.5f;
+      static float ang = 0;
+      if (Q3 && online) ang += 7.0f * dt;
+
+      // ¿hay que repintar todo?
+      const int bt = (id(bt_marcha).state ? 1 : 0) | (id(bt_lav).state ? 2 : 0) | (id(bt_reset).state ? 4 : 0);
+      static bool primero = true;
+      static int ult_q = -1, ult_s = -1, ult_x = -1, ult_bt = -1;
+      static bool ult_on = false;
+      const bool todo = primero || id(qmask) != ult_q || id(smask) != ult_s || id(xm) != ult_x ||
+                        online != ult_on || bt != ult_bt;
+      primero = false; ult_q = id(qmask); ult_s = id(smask); ult_x = id(xm); ult_on = online; ult_bt = bt;
 
       auto C = [](int r, int g, int b) { return Color(r, g, b); };
       auto mix = [](Color a, Color b, float t) {
@@ -135,8 +176,8 @@ display:
       const Color FONDO = C(238, 241, 245), TINTA = C(31, 41, 55), GRIS = C(148, 163, 184), OSCURO = C(51, 65, 85);
       const Color VERDE = C(34, 165, 90), AZUL = C(33, 150, 243), AMBAR = C(245, 158, 11), ROJO = C(229, 57, 53);
       const Color PA = C(59, 130, 246), PB = C(250, 204, 21), PG = C(34, 197, 94), BLANCO = C(255, 255, 255);
+      const Color INTERIOR = C(248, 250, 252);
 
-      // tubería horizontal / vertical con flujo animado
       auto tubo_h = [&](int x1, int x2, int y, bool on, Color c) {
         if (x2 < x1) std::swap(x1, x2);
         it.filled_rectangle(x1, y - 5, x2 - x1, 10, on ? c : GRIS);
@@ -166,132 +207,180 @@ display:
         it.print(x + 12, y, id(f14), TINTA, TextAlign::CENTER_LEFT, txt);
       };
 
-      it.fill(FONDO);
-
-      // ---------------- cabecera ----------------
-      it.filled_rectangle(0, 0, 800, 44, C(102, 126, 234));
-      it.print(14, 22, id(f20), BLANCO, TextAlign::CENTER_LEFT, "GRAFCET 2 · Mezcladora y dosificadora");
-      it.print(786, 22, id(f16), online ? BLANCO : C(255, 210, 210), TextAlign::CENTER_RIGHT,
-               online ? (CIP ? "MQTT conectado · LIMPIEZA CIP" : "MQTT conectado · PRODUCCIÓN") : "MQTT: sin datos");
-
-      // ---------------- planta (x 0..550) ----------------
+      // ---------------- geometría ----------------
       const int TX = 170, TY = 130, TW = 200, TH = 260;     // depósito
       const int IB = TY + TH - 4;                           // fondo interior
       const float K = 240.0f;                               // píxeles por unidad de nivel
-      float lv = id(va) + id(vb);
-      int ha = (int) (id(va) * K), hb = (int) (id(vb) * K);
-      int sup = IB - ha - hb;                               // superficie del líquido
+      const float lv = id(va) + id(vb);
+      const Color MEZ = mix(PA, PG, id(mezcla));
 
-      // tuberías de producto A y B
-      it.print(18, 64, id(f16), TINTA, TextAlign::BOTTOM_LEFT, "Producto A");
-      it.print(532, 64, id(f16), TINTA, TextAlign::BOTTOM_RIGHT, "Producto B");
-      tubo_h(14, 225, 80, Q1, PA);  tubo_v(220, 75, TY, Q1, PA);
-      tubo_h(315, 536, 80, Q2, PB); tubo_v(320, 75, TY, Q2, PB);
-      valvula(110, 80, Q1); valvula(430, 80, Q2);
-      etiqueta(84, 96, "Q1", Q1); etiqueta(404, 96, "Q2", Q2);
+      // ---------------- partes de la planta ----------------
+      auto tuberias = [&]() {
+        tubo_h(14, 225, 80, Q1, PA);  tubo_v(220, 75, TY, Q1, PA);
+        tubo_h(315, 536, 80, Q2, PB); tubo_v(320, 75, TY, Q2, PB);
+        valvula(110, 80, Q1); valvula(430, 80, Q2);
+        tubo_h(14, TX, 165, Q7, C(125, 211, 252));
+        tubo_h(14, TX, 335, Q6, C(203, 213, 225));
+        const bool sale = lv > 0.001f;
+        tubo_v(270, TY + TH, 412, (Q8 || Q5) && sale, MEZ);
+        tubo_h(110, 275, 412, Q8 && sale, MEZ);
+        tubo_h(265, 430, 412, Q5 && sale, PG);
+        tubo_v(110, 407, 446, Q8 && sale, MEZ);
+        tubo_v(430, 412, 432, Q5, PG);
+        valvula(190, 412, Q8); valvula(350, 412, Q5);
+      };
 
-      // agua de aclarado y vapor CIP
-      tubo_h(14, TX, 165, Q7, C(125, 211, 252));
-      tubo_h(14, TX, 335, Q6, C(203, 213, 225));
-      it.print(16, 156, id(f14), TINTA, TextAlign::BOTTOM_LEFT, "agua (aclarado)");
-      it.print(16, 326, id(f14), TINTA, TextAlign::BOTTOM_LEFT, "vapor CIP");
-      etiqueta(60, 177, "Q7", Q7); etiqueta(60, 347, "Q6", Q6);
-
-      // depósito (pared)
-      for (int i = 0; i < 4; i++) it.rectangle(TX - i, TY - i, TW + 2 * i, TH + 2 * i, OSCURO);
-      it.filled_rectangle(TX + 1, TY + 1, TW - 2, TH - 2, C(248, 250, 252));
-
-      // líquido: producto A abajo, B encima; se vuelven verdes al mezclar
-      if (ha > 0) it.filled_rectangle(TX + 2, IB - ha, TW - 4, ha + 2, mix(PA, PG, id(mezcla)));
-      if (hb > 0) it.filled_rectangle(TX + 2, IB - ha - hb, TW - 4, hb, mix(PB, PG, id(mezcla)));
-
-      // chorros de llenado
-      if (Q1) for (int y = TY + fase % 16; y < sup; y += 16) it.filled_rectangle(216, y, 8, 9, PA);
-      if (Q2) for (int y = TY + fase % 16; y < sup; y += 16) it.filled_rectangle(316, y, 8, 9, PB);
-
-      // aclarado: chorros de agua en abanico
-      if (Q7) for (int i = 0; i < 5; i++) {
-        int x2 = TX + 40 + i * 30, y2 = TY + 80 + i * 26;
-        for (int s = (fase % 12); s < 100; s += 12) {
-          float f = s / 100.0f;
-          it.filled_circle(TX + 4 + (x2 - TX - 4) * f, 165 + (y2 - 165) * f, 2, C(56, 189, 248));
+      auto tanque = [&]() {
+        int ha = (int) (id(va) * K), hb = (int) (id(vb) * K);
+        int sup = IB - ha - hb;
+        if (sup < TY + 1) sup = TY + 1;
+        const int fondo = TY + TH - 1;
+        // vacío por encima del líquido y líquido (A abajo, B encima)
+        it.filled_rectangle(TX + 1, TY + 1, TW - 2, sup - (TY + 1), INTERIOR);
+        if (hb > 0) it.filled_rectangle(TX + 1, sup, TW - 2, hb, mix(PB, PG, id(mezcla)));
+        it.filled_rectangle(TX + 1, IB - ha, TW - 2, fondo - (IB - ha), ha > 0 ? MEZ : INTERIOR);
+        // chorros de llenado
+        if (Q1) for (int y = TY + 1 + fase % 16; y < sup; y += 16) it.filled_rectangle(216, y, 8, std::min(9, sup - y), PA);
+        if (Q2) for (int y = TY + 1 + fase % 16; y < sup; y += 16) it.filled_rectangle(316, y, 8, std::min(9, sup - y), PB);
+        // aclarado: chorros de agua en abanico
+        if (Q7) for (int i = 0; i < 5; i++) {
+          int x2 = TX + 40 + i * 30, y2 = TY + 80 + i * 26;
+          for (int s = (fase % 12); s < 100; s += 12) {
+            float f = s / 100.0f;
+            it.filled_circle(TX + 4 + (x2 - TX - 4) * f, 165 + (y2 - 165) * f, 2, C(56, 189, 248));
+          }
         }
-      }
-      // vapor: burbujas que suben
-      if (Q6) for (int i = 0; i < 9; i++) {
-        float p = fmodf(now / 2000.0f + i / 9.0f, 1.0f);
-        int bx = TX + 20 + (i * 53) % 160 + (int) (sinf(p * 6 + i) * 8);
-        int by = IB - 6 - (int) (p * 200);
-        it.circle(bx, by, 5 + (int) (p * 10), C(203, 213, 225));
-        it.filled_circle(bx, by, 4 + (int) (p * 9), BLANCO);
-      }
-
-      // resistencia de calentamiento
-      {
+        // vapor: burbujas que suben
+        if (Q6) for (int i = 0; i < 9; i++) {
+          float p = fmodf(now / 2000.0f + i / 9.0f, 1.0f);
+          int bx = TX + 20 + (i * 53) % 160 + (int) (sinf(p * 6 + i) * 8);
+          int by = IB - 6 - (int) (p * 200);
+          it.circle(bx, by, 5 + (int) (p * 10), C(203, 213, 225));
+          it.filled_circle(bx, by, 4 + (int) (p * 9), BLANCO);
+        }
+        // resistencia
         Color rc = Q4 ? (((now / 250) % 2) ? ROJO : C(249, 115, 22)) : C(100, 116, 139);
         for (int i = 0; i < 12; i++) {
           int x = TX + 16 + i * 14;
           it.line(x, IB - 6, x + 7, IB - 16, rc); it.line(x + 7, IB - 16, x + 14, IB - 6, rc);
           it.line(x, IB - 5, x + 7, IB - 15, rc); it.line(x + 7, IB - 15, x + 14, IB - 5, rc);
         }
-        etiqueta(84, 380, "Q4", Q4);
-      }
-
-      // agitador: motor, eje y palas que giran
-      it.filled_rectangle(248, 92, 44, 34, Q3 ? VERDE : C(71, 85, 105));
-      it.print(270, 109, id(f16), BLANCO, TextAlign::CENTER, "M");
-      it.filled_rectangle(268, 126, 5, 228, OSCURO);
-      {
+        // eje y palas del agitador
+        it.filled_rectangle(268, 126, 5, 228, OSCURO);
         float c1 = fabsf(cosf(ang)), c2 = fabsf(cosf(ang + 0.9f));
         int w1 = 4 + (int) (68 * c1), w2 = 4 + (int) (56 * c2);
         it.filled_rectangle(270 - w1 / 2, 340, w1, 10, OSCURO);
         it.filled_rectangle(270 - w2 / 2, 270, w2, 10, OSCURO);
-      }
-      etiqueta(298, 98, "Q3", Q3);
+        // marcas de los sensores de nivel (cruzan la pared)
+        it.filled_rectangle(TX + TW - 18, IB - (int) (0.8f * K) - 1, 26, 3, TINTA);
+        it.filled_rectangle(TX + TW - 18, IB - (int) (0.4f * K) - 1, 26, 3, TINTA);
+        it.filled_rectangle(TX + TW - 18, IB - 5, 26, 3, TINTA);
+      };
 
-      // sensores de nivel
-      auto ynivel = [&](float l) { return IB - (int) (l * K); };
-      struct { float l; bool on; const char *t; } sn[3] = {{0.8f, B2, "B2"}, {0.4f, B1, "B1"}, {0.0f, B0, "B0 vacío"}};
-      for (auto &s : sn) {
-        int y = s.l > 0 ? ynivel(s.l) : IB - 4;
-        it.filled_rectangle(TX + TW - 18, y - 1, 26, 3, TINTA);
-        led(TX + TW + 22, y, s.on, s.t);
-      }
+      auto termometro = [&]() {
+        int x = 470, y0 = 150, h = 170;
+        float tf = (id(temp) - 20.0f) / 70.0f; tf = tf < 0 ? 0 : (tf > 1 ? 1 : tf);
+        it.filled_rectangle(x + 1, y0 + 1, 14, h - 2, FONDO);
+        it.filled_rectangle(x + 4, y0 + h - (int) (h * tf), 8, (int) (h * tf), ROJO);
+        it.filled_rectangle(424, y0 - 28, 108, 26, FONDO);
+        it.printf(x + 8, y0 - 14, id(f20), TINTA, TextAlign::CENTER, "%.0f °C", id(temp));
+      };
 
-      // vaciado y envasado
-      tubo_v(270, TY + TH, 412, (Q8 || Q5) && lv > 0.001f, mix(PA, PG, id(mezcla)));
-      tubo_h(110, 275, 412, Q8 && lv > 0.001f, mix(PA, PG, id(mezcla)));
-      tubo_h(265, 430, 412, Q5 && lv > 0.001f, PG);
-      tubo_v(110, 407, 446, Q8 && lv > 0.001f, mix(PA, PG, id(mezcla)));
-      valvula(190, 412, Q8); valvula(350, 412, Q5);
-      it.filled_rectangle(82, 446, 56, 8, C(71, 85, 105));
-      it.print(110, 466, id(f14), TINTA, TextAlign::CENTER, "desagüe");
-      etiqueta(166, 424, "Q8", Q8); etiqueta(326, 424, "Q5", Q5);
-      // envase
-      {
+      auto dib_envase = [&]() {
         int ex = 412, ey = 432;
-        tubo_v(430, 412, ey, Q5, PG);
-        it.filled_rectangle(ex + 10, ey, 16, 8, C(226, 232, 240));
-        it.rectangle(ex, ey + 8, 36, 38, C(100, 116, 139));
+        it.filled_rectangle(ex + 1, ey + 9, 34, 36, FONDO);
         int bh = (int) (34 * id(envase));
         if (bh > 0) it.filled_rectangle(ex + 2, ey + 44 - bh, 32, bh, PG);
-        led(ex + 52, ey + 26, FCENV, "Fc_Env");
+      };
+
+      auto temporizador = [&]() {
+        it.filled_rectangle(566, 212, 226, 22, BLANCO);
+        int tn = 0; float tmax = 0; const char *tt = "";
+        if (id(xm) & (1 << 3)) { tn = 1; tmax = 5; tt = "T1"; }
+        if (id(xm) & (1 << 6)) { tn = 2; tmax = 4; tt = "T2"; }
+        if (id(xm) & (1 << 7)) { tn = 3; tmax = 3; tt = "T3"; }
+        if (!tn) return;
+        float f = id(t_etapa) / tmax; if (f > 1) f = 1;
+        it.rectangle(566, 214, 224, 16, TINTA);
+        it.filled_rectangle(567, 215, (int) (222 * f), 14, C(250, 204, 21));
+        it.printf(678, 222, id(f14), TINTA, TextAlign::CENTER, "%s  %.1f / %.0f s", tt,
+                  id(t_etapa) < tmax ? id(t_etapa) : tmax, tmax);
+      };
+
+      // =========================================================
+      //  ACTUALIZACIÓN PARCIAL: solo lo que se mueve
+      // =========================================================
+      static float ult_lv = -1, ult_mix = -1, ult_temp = -1000, ult_env = -1, ult_t = -1;
+      if (!todo) {
+        if (!online) return;
+        const bool liquido = fabsf(lv - ult_lv) > 0.002f || fabsf(id(mezcla) - ult_mix) > 0.01f;
+        if (Q1 || Q2 || Q5 || Q6 || Q7 || Q8) tuberias();
+        if (Q1 || Q2 || Q3 || Q4 || Q6 || Q7 || liquido) { tanque(); ult_lv = lv; ult_mix = id(mezcla); }
+        if (fabsf(id(temp) - ult_temp) >= 0.5f) { termometro(); ult_temp = id(temp); }
+        if (fabsf(id(envase) - ult_env) > 0.01f) { dib_envase(); ult_env = id(envase); }
+        if ((id(xm) & ((1 << 3) | (1 << 6) | (1 << 7))) && fabsf(id(t_etapa) - ult_t) > 0.05f) {
+          temporizador(); ult_t = id(t_etapa);
+        }
+        return;
       }
+
+      // =========================================================
+      //  REPINTADO COMPLETO (al cambiar el estado)
+      // =========================================================
+      ult_lv = lv; ult_mix = id(mezcla); ult_temp = id(temp); ult_env = id(envase); ult_t = id(t_etapa);
+      it.fill(FONDO);
+
+      // cabecera
+      it.filled_rectangle(0, 0, 800, 44, C(102, 126, 234));
+      it.print(14, 22, id(f20), BLANCO, TextAlign::CENTER_LEFT, "GRAFCET 2 · Mezcladora y dosificadora");
+      it.print(786, 22, id(f16), online ? BLANCO : C(255, 210, 210), TextAlign::CENTER_RIGHT,
+               online ? (CIP ? "MQTT conectado · LIMPIEZA CIP" : "MQTT conectado · PRODUCCIÓN") : "MQTT: sin datos");
+
+      // textos y etiquetas fijas de la planta
+      it.print(18, 64, id(f16), TINTA, TextAlign::BOTTOM_LEFT, "Producto A");
+      it.print(532, 64, id(f16), TINTA, TextAlign::BOTTOM_RIGHT, "Producto B");
+      it.print(16, 156, id(f14), TINTA, TextAlign::BOTTOM_LEFT, "agua (aclarado)");
+      it.print(16, 326, id(f14), TINTA, TextAlign::BOTTOM_LEFT, "vapor CIP");
+      etiqueta(84, 96, "Q1", Q1); etiqueta(404, 96, "Q2", Q2);
+      etiqueta(60, 177, "Q7", Q7); etiqueta(60, 347, "Q6", Q6);
+      etiqueta(84, 380, "Q4", Q4);
+      etiqueta(166, 424, "Q8", Q8); etiqueta(326, 424, "Q5", Q5);
+
+      // pared del depósito, tuberías e interior
+      for (int i = 0; i < 4; i++) it.rectangle(TX - i, TY - i, TW + 2 * i, TH + 2 * i, OSCURO);
+      tuberias();
+      tanque();
+
+      // motor del agitador
+      it.filled_rectangle(248, 92, 44, 34, Q3 ? VERDE : C(71, 85, 105));
+      it.print(270, 109, id(f16), BLANCO, TextAlign::CENTER, "M");
+      etiqueta(250, 63, "Q3", Q3);
+
+      // LED de los sensores de nivel
+      led(TX + TW + 22, IB - (int) (0.8f * K), B2, "B2");
+      led(TX + TW + 22, IB - (int) (0.4f * K), B1, "B1");
+      led(TX + TW + 22, IB - 4, B0, "B0 vacío");
+
+      // desagüe y envase
+      it.filled_rectangle(82, 446, 56, 8, C(71, 85, 105));
+      it.print(110, 466, id(f14), TINTA, TextAlign::CENTER, "desagüe");
+      it.filled_rectangle(422, 432, 16, 8, C(226, 232, 240));
+      it.rectangle(412, 440, 36, 38, C(100, 116, 139));
+      dib_envase();
+      led(464, 458, FCENV, "Fc_Env");
 
       // termómetro
       {
         int x = 470, y0 = 150, h = 170;
-        float tf = (id(temp) - 20.0f) / 70.0f; if (tf < 0) tf = 0; if (tf > 1) tf = 1;
         it.rectangle(x, y0, 16, h, OSCURO);
-        it.filled_rectangle(x + 4, y0 + h - (int) (h * tf), 8, (int) (h * tf), ROJO);
         it.filled_circle(x + 8, y0 + h + 10, 12, ROJO);
         int y60 = y0 + h - (int) (h * 40.0f / 70.0f);
         it.filled_rectangle(x + 16, y60 - 1, 12, 3, TINTA);
-        it.printf(x + 8, y0 - 14, id(f20), TINTA, TextAlign::CENTER, "%.0f °C", id(temp));
         led(x + 34, y60, STEMP, "60°");
+        termometro();
       }
 
-      // ---------------- panel derecho (x 560..800) ----------------
+      // ---------------- panel derecho ----------------
       it.filled_rectangle(556, 44, 244, 436, BLANCO);
       it.line(556, 44, 556, 480, C(209, 213, 219));
       it.print(566, 58, id(f16), TINTA, TextAlign::CENTER_LEFT, "Etapas activas");
@@ -303,19 +392,7 @@ display:
         if (n == 0) it.rectangle(cx + 4, cy + 4, 60, 30, on ? BLANCO : TINTA);
         it.printf(cx + 34, cy + 19, id(f20), on ? BLANCO : TINTA, TextAlign::CENTER, "X%d", n);
       }
-      // temporizadores T1/T2/T3
-      {
-        int tn = 0; float tmax = 0; const char *tt = "";
-        if (id(xm) & (1 << 3)) { tn = 1; tmax = 5; tt = "T1"; }
-        if (id(xm) & (1 << 6)) { tn = 2; tmax = 4; tt = "T2"; }
-        if (id(xm) & (1 << 7)) { tn = 3; tmax = 3; tt = "T3"; }
-        if (tn) {
-          float f = id(t_etapa) / tmax; if (f > 1) f = 1;
-          it.rectangle(566, 214, 224, 16, TINTA);
-          it.filled_rectangle(567, 215, (int) (222 * f), 14, C(250, 204, 21));
-          it.printf(678, 222, id(f14), TINTA, TextAlign::CENTER, "%s  %.1f / %.0f s", tt, id(t_etapa) < tmax ? id(t_etapa) : tmax, tmax);
-        }
-      }
+      temporizador();
       it.print(566, 248, id(f16), TINTA, TextAlign::CENTER_LEFT, "Salidas");
       {
         const char *nom[8] = {"Q1 V. prod. A", "Q2 V. prod. B", "Q3 Agitador", "Q4 Resistencia",
@@ -329,10 +406,9 @@ display:
       }
       // botones táctiles
       {
-        bool cip = CIP;
-        Color sc = id(bt_lav).state ? C(91, 33, 182) : (cip ? C(124, 58, 237) : C(37, 99, 235));
+        Color sc = id(bt_lav).state ? C(91, 33, 182) : (CIP ? C(124, 58, 237) : C(37, 99, 235));
         it.filled_rectangle(566, 356, 224, 40, sc);
-        it.print(678, 376, id(f16), BLANCO, TextAlign::CENTER, cip ? "S_Lav = 1 · LIMPIEZA CIP" : "S_Lav = 0 · PRODUCCIÓN");
+        it.print(678, 376, id(f16), BLANCO, TextAlign::CENTER, CIP ? "S_Lav = 1 · LIMPIEZA CIP" : "S_Lav = 0 · PRODUCCIÓN");
         it.filled_rectangle(566, 404, 132, 66, id(bt_marcha).state ? C(21, 128, 61) : VERDE);
         it.print(632, 437, id(f20), BLANCO, TextAlign::CENTER, "MARCHA");
         it.filled_rectangle(706, 404, 84, 66, id(bt_reset).state ? C(183, 28, 28) : ROJO);
