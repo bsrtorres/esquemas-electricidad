@@ -44,6 +44,8 @@ ota:
 wifi:
   # Sin ahorro de energía: más estable con el punto de acceso del móvil
   power_save_mode: none
+  # Sin búsquedas periódicas de redes mejores (paraban la pantalla un momento)
+  post_connect_roaming: false
   # Se conecta a la red con más señal de esta lista. La pantalla necesita
   # una WiFi con salida a internet para llegar al bróker público.
   networks:
@@ -65,6 +67,7 @@ captive_portal:
 #  MQTT: recibe el estado del simulador web
 # ---------------------------------------------------------------------
 mqtt:
+  id: mqtt_cliente
   broker: ${broker}
   port: ${puerto}
   transport: wss
@@ -75,36 +78,65 @@ mqtt:
   discovery: false
   log_topic: null
   on_json_message:
-    topic: ${prefijo}/ej2/estado
-    then:
-      - lambda: |-
-          id(rx_ms) = millis();
-          id(xm) = x["xm"] | 0;
-          id(t_etapa) = x["t"] | 0.0f;
-          JsonObjectConst q = x["Q"];
-          int qm = 0;
-          char k[4];
-          for (int i = 1; i <= 8; i++) {
-            snprintf(k, sizeof(k), "Q%d", i);
-            if ((q[k] | 0) != 0) qm |= (1 << i);
-          }
-          id(qmask) = qm;
-          JsonObjectConst s = x["S"];
-          int sm = 0;
-          if ((s["B0"] | 0) != 0) sm |= 1;
-          if ((s["B1"] | 0) != 0) sm |= 2;
-          if ((s["B2"] | 0) != 0) sm |= 4;
-          if ((s["S_Temp"] | 0) != 0) sm |= 8;
-          if ((s["Fc_Env"] | 0) != 0) sm |= 16;
-          if ((s["S_Lav"] | 0) != 0) sm |= 32;
-          id(smask) = sm;
-          JsonObjectConst m = x["m"];
-          id(va) = m["va"] | 0.0f;
-          id(vb) = m["vb"] | 0.0f;
-          id(mezcla) = m["mix"] | 0.0f;
-          id(temp) = m["temp"] | 20.0f;
-          id(envase) = m["bottle"] | 0.0f;
-          id(automatico) = (x["auto"] | 0) != 0;
+    # Ejercicio 2 · mezcladora
+    - topic: ${prefijo}/ej2/estado
+      then:
+        - lambda: |-
+            id(rx_ms) = millis();
+            id(xm) = x["xm"] | 0;
+            id(t_etapa) = x["t"] | 0.0f;
+            JsonObjectConst q = x["Q"];
+            int qm = 0;
+            char k[4];
+            for (int i = 1; i <= 8; i++) {
+              snprintf(k, sizeof(k), "Q%d", i);
+              if ((q[k] | 0) != 0) qm |= (1 << i);
+            }
+            id(qmask) = qm;
+            JsonObjectConst s = x["S"];
+            int sm = 0;
+            if ((s["B0"] | 0) != 0) sm |= 1;
+            if ((s["B1"] | 0) != 0) sm |= 2;
+            if ((s["B2"] | 0) != 0) sm |= 4;
+            if ((s["S_Temp"] | 0) != 0) sm |= 8;
+            if ((s["Fc_Env"] | 0) != 0) sm |= 16;
+            if ((s["S_Lav"] | 0) != 0) sm |= 32;
+            id(smask) = sm;
+            JsonObjectConst m = x["m"];
+            id(va) = m["va"] | 0.0f;
+            id(vb) = m["vb"] | 0.0f;
+            id(mezcla) = m["mix"] | 0.0f;
+            id(temp) = m["temp"] | 20.0f;
+            id(envase) = m["bottle"] | 0.0f;
+            id(automatico) = (x["auto"] | 0) != 0;
+
+    # Ejercicio 9 · prensa de pegado
+    - topic: ${prefijo}/ej9/estado
+      then:
+        - lambda: |-
+            id(rx9_ms) = millis();
+            id(xm9) = x["xm"] | 0;
+            JsonObjectConst q = x["Q"];
+            int qm = 0;
+            char k[4];
+            for (int i = 1; i <= 4; i++) {
+              snprintf(k, sizeof(k), "Q%d", i);
+              if ((q[k] | 0) != 0) qm |= (1 << i);
+            }
+            id(q9) = qm;
+            JsonObjectConst s = x["S"];
+            int sm = 0;
+            if ((s["a0"] | 0) != 0) sm |= 1;
+            if ((s["a1"] | 0) != 0) sm |= 2;
+            if ((s["b0"] | 0) != 0) sm |= 4;
+            if ((s["b1"] | 0) != 0) sm |= 8;
+            id(s9) = sm;
+            JsonObjectConst m = x["m"];
+            id(za) = m["za"] | 0.0f;
+            id(zb) = m["zb"] | 0.0f;
+            id(p9) = m["p"] | 0.0f;
+            id(glued) = (m["glued"] | 0) != 0;
+            id(done9) = m["done"] | 0;
 
 globals:
   - {id: rx_ms, type: uint32_t, initial_value: "0"}
@@ -118,6 +150,20 @@ globals:
   - {id: temp, type: float, initial_value: "20"}
   - {id: envase, type: float, initial_value: "0"}
   - {id: automatico, type: bool, initial_value: "false"}
+  # página de la pantalla: 0 = menú, 2 = mezcladora, 9 = prensa (se recuerda al apagar)
+  - {id: ejercicio, type: int, restore_value: yes, initial_value: "0"}
+  - {id: bt_flash, type: int, initial_value: "0"}
+  - {id: bt_ms, type: uint32_t, initial_value: "0"}
+  # ejercicio 9 · prensa de pegado
+  - {id: rx9_ms, type: uint32_t, initial_value: "0"}
+  - {id: xm9, type: int, initial_value: "1"}
+  - {id: q9, type: int, initial_value: "0"}
+  - {id: s9, type: int, initial_value: "5"}
+  - {id: za, type: float, initial_value: "0"}
+  - {id: zb, type: float, initial_value: "0"}
+  - {id: p9, type: float, initial_value: "0"}
+  - {id: glued, type: bool, initial_value: "false"}
+  - {id: done9, type: int, initial_value: "0"}
 
 # ---------------------------------------------------------------------
 #  Hardware de la Waveshare 4,3"
@@ -139,6 +185,240 @@ display:
     auto_clear_enabled: false
     lambda: |-
       // =========================================================
+      //  PÁGINAS: 0 = menú · 2 = mezcladora · 9 = prensa de pegado
+      // =========================================================
+      const uint32_t now = millis();
+      const int flash = (now - id(bt_ms) < 250) ? id(bt_flash) : 0;   // botón pulsado (resaltado)
+      static int pag_prev = -1;
+      const bool nueva_pag = id(ejercicio) != pag_prev;
+      pag_prev = id(ejercicio);
+      const bool online2 = id(rx_ms) != 0 && (now - id(rx_ms)) < 2500;
+      const bool online9 = id(rx9_ms) != 0 && (now - id(rx9_ms)) < 2500;
+
+      // ---------------------------------------------------------
+      //  MENÚ
+      // ---------------------------------------------------------
+      if (id(ejercicio) != 2 && id(ejercicio) != 9) {
+        static int ult = -1;
+        const int est = (online2 ? 1 : 0) | (online9 ? 2 : 0) | (flash << 2);
+        if (!nueva_pag && est == ult) return;
+        ult = est;
+        const Color FON = Color(238, 241, 245), TIN = Color(31, 41, 55), BLA = Color(255, 255, 255);
+        const Color VER = Color(34, 165, 90), GRI = Color(148, 163, 184);
+        it.fill(FON);
+        it.filled_rectangle(0, 0, 800, 44, Color(102, 126, 234));
+        it.print(14, 22, id(f20), BLA, TextAlign::CENTER_LEFT, "GRAFCET en la pantalla · elige un ejercicio");
+        auto tarjeta = [&](int x, int code, const char *num, const char *t1, const char *t2, bool on) {
+          const int y = 70, w = 360, h = 330;
+          it.filled_rectangle(x, y, w, h, flash == code ? Color(224, 231, 255) : BLA);
+          for (int i = 0; i < 2; i++) it.rectangle(x - i, y - i, w + 2 * i, h + 2 * i, Color(102, 126, 234));
+          it.filled_circle(x + 50, y + 50, 30, Color(102, 126, 234));
+          it.print(x + 50, y + 50, id(f20), BLA, TextAlign::CENTER, num);
+          it.print(x + 96, y + 40, id(f20), TIN, TextAlign::CENTER_LEFT, t1);
+          it.print(x + 96, y + 66, id(f16), Color(100, 116, 139), TextAlign::CENTER_LEFT, t2);
+          // dibujo pequeño de la máquina
+          if (code == 10) {
+            it.rectangle(x + 130, y + 110, 100, 120, Color(51, 65, 85));
+            it.filled_rectangle(x + 131, y + 170, 98, 59, Color(34, 197, 94));
+            it.filled_rectangle(x + 178, y + 96, 5, 110, Color(51, 65, 85));
+            it.filled_rectangle(x + 150, y + 196, 60, 8, Color(51, 65, 85));
+            it.filled_rectangle(x + 168, y + 84, 24, 16, Color(71, 85, 105));
+          } else {
+            it.filled_rectangle(x + 90, y + 100, 180, 12, Color(71, 85, 105));
+            for (int k = 0; k < 2; k++) {
+              int cx = x + 135 + k * 90;
+              it.rectangle(cx - 22, y + 112, 44, 50, Color(51, 65, 85));
+              it.filled_rectangle(cx - 4, y + 162, 8, 40 + k * 10, Color(148, 163, 184));
+              it.filled_rectangle(cx - 34, y + 202 + k * 10, 68, 10, Color(51, 65, 85));
+            }
+            it.filled_rectangle(x + 100, y + 232, 160, 10, Color(192, 143, 85));
+            it.filled_rectangle(x + 100, y + 242, 160, 10, Color(214, 167, 100));
+          }
+          it.filled_circle(x + 30, y + h - 40, 8, on ? VER : GRI);
+          it.print(x + 46, y + h - 40, id(f16), on ? VER : Color(100, 116, 139), TextAlign::CENTER_LEFT,
+                   on ? "Recibiendo datos de la web" : "Sin datos de la web");
+          it.print(x + w - 20, y + h - 40, id(f16), Color(102, 126, 234), TextAlign::CENTER_RIGHT, "Tocar >");
+        };
+        tarjeta(30, 10, "2", "Mezcladora", "y dosificadora · limpieza CIP", online2);
+        tarjeta(410, 19, "9", "Prensa de pegado", "dos cilindros a la vez", online9);
+        it.print(400, 440, id(f14), Color(100, 116, 139), TextAlign::CENTER,
+                 "Abre el mismo ejercicio en la web (pestaña 2 o 9) y pulsa Conectar en el panel MQTT.");
+        it.print(400, 462, id(f12), Color(100, 116, 139), TextAlign::CENTER, "Temas: ${prefijo}/ejN/estado");
+        return;
+      }
+
+      // ---------------------------------------------------------
+      //  EJERCICIO 9 · PRENSA DE PEGADO
+      // ---------------------------------------------------------
+      if (id(ejercicio) == 9) {
+        auto C = [](int r, int g, int b) { return Color(r, g, b); };
+        const Color FONDO = C(238, 241, 245), TINTA = C(31, 41, 55), GRIS = C(148, 163, 184), OSCURO = C(51, 65, 85);
+        const Color VERDE = C(34, 165, 90), AZUL = C(33, 150, 243), AMBAR = C(245, 158, 11), ROJO = C(229, 57, 53);
+        const Color BLANCO = C(255, 255, 255), CUERPO = C(226, 232, 240), MADERA1 = C(192, 143, 85), MADERA2 = C(214, 167, 100);
+        const bool Q1 = id(q9) & 2, Q2 = id(q9) & 4, Q3 = id(q9) & 8, Q4 = id(q9) & 16;
+        const bool A0 = id(s9) & 1, A1 = id(s9) & 2, B0 = id(s9) & 4, B1 = id(s9) & 8;
+
+        // coordenadas del dibujo de la web (640 x 420) -> pantalla (zona 0..550 x 44..480)
+        auto X = [](float x) { return (int) (6 + x * 0.84f); };
+        auto Y = [](float y) { return (int) (50 + y * 0.98f); };
+        auto R = [&](float x, float y, float w, float h, Color c) {
+          int x1 = X(x), y1 = Y(y), x2 = X(x + w), y2 = Y(y + h);
+          if (x2 > x1 && y2 > y1) it.filled_rectangle(x1, y1, x2 - x1, y2 - y1, c);
+        };
+        auto RB = [&](float x, float y, float w, float h, Color c, int grosor) {
+          int x1 = X(x), y1 = Y(y), x2 = X(x + w), y2 = Y(y + h);
+          for (int i = 0; i < grosor; i++) it.rectangle(x1 + i, y1 + i, x2 - x1 - 2 * i, y2 - y1 - 2 * i, c);
+        };
+        auto etiqueta = [&](int x, int y, const char *txt, bool on) {
+          int w = 18 + strlen(txt) * 8;
+          it.filled_rectangle(x, y, w, 22, on ? AZUL : BLANCO);
+          it.rectangle(x, y, w, 22, on ? AZUL : TINTA);
+          it.print(x + w / 2, y + 11, id(f14), on ? BLANCO : TINTA, TextAlign::CENTER, txt);
+        };
+        auto led = [&](int x, int y, bool on, const char *txt, bool izq) {
+          it.filled_circle(x, y, 7, on ? AMBAR : C(209, 213, 219));
+          it.circle(x, y, 7, on ? C(180, 100, 0) : GRIS);
+          it.print(izq ? x - 12 : x + 12, y, id(f14), TINTA, izq ? TextAlign::CENTER_RIGHT : TextAlign::CENTER_LEFT, txt);
+        };
+
+        // suavizado de los movimientos (los datos llegan a rachas)
+        static uint32_t prev = 0;
+        float dt = prev ? (now - prev) / 1000.0f : 0.0f;
+        prev = now;
+        if (dt > 0.5f) dt = 0.5f;
+        static bool ini = false;
+        static float ZA = 0, ZB = 0, P = 0;
+        if (!ini || nueva_pag) { ZA = id(za); ZB = id(zb); P = id(p9); ini = true; }
+        const float k = 1.0f - expf(-dt * 8.0f);
+        ZA += (id(za) - ZA) * k;
+        ZB += (id(zb) - ZB) * k;
+        if (fabsf(id(p9) - P) > 0.6f) P = id(p9); else P += (id(p9) - P) * k;   // la pieza salta de 1 a -1
+
+        static int ult_q = -1, ult_s = -1, ult_x = -1, ult_f = -1, ult_done = -1;
+        static bool ult_on = false, ult_gl = false;
+        const bool todo = nueva_pag || id(q9) != ult_q || id(s9) != ult_s || id(xm9) != ult_x || flash != ult_f ||
+                          online9 != ult_on || id(done9) != ult_done || id(glued) != ult_gl;
+        ult_q = id(q9); ult_s = id(s9); ult_x = id(xm9); ult_f = flash; ult_on = online9; ult_done = id(done9); ult_gl = id(glued);
+
+        // partes móviles
+        auto cilindro = [&](float x, float z) {
+          R(x - 33, 81, 66, 84, CUERPO);                       // interior del cuerpo
+          R(x - 62, 169, 124, 112, FONDO);                     // hueco bajo el cilindro
+          R(x - 32, 82 + z * 72, 64, 12, OSCURO);              // émbolo
+          const float pt = 170 + z * 92;
+          R(x - 7, 94 + z * 72, 14, pt - (94 + z * 72), GRIS); // vástago
+          R(x - 60, pt, 120, 18, OSCURO);                      // placa
+        };
+        static float ult_za = -1, ult_zb = -1, ult_p = -9;
+        auto pieza = [&]() {
+          R(0, 279, 640, 34, FONDO);
+          R(100, 279, 18, 34, C(100, 116, 139));                // columnas (pasan por detrás)
+          R(522, 279, 18, 34, C(100, 116, 139));
+          const float dx = P * 420;
+          float x1 = 150 + dx, x2 = 490 + dx;
+          if (x1 < 0) x1 = 0;
+          if (x2 > 640) x2 = 640;
+          if (x2 - x1 > 2) {
+            R(x1, 280, x2 - x1, 16, MADERA1);
+            R(x1, 296, x2 - x1, 16, MADERA2);
+            R(x1, 294, x2 - x1, 4, id(glued) ? C(161, 98, 7) : C(253, 230, 138));
+          }
+        };
+
+        if (!todo) {
+          if (!online9) return;
+          bool mov = fabsf(ZA - ult_za) > 0.003f || fabsf(ZB - ult_zb) > 0.003f;
+          bool pz = fabsf(P - ult_p) > 0.003f;
+          if (pz) { pieza(); ult_p = P; mov = true; }
+          if (mov) { cilindro(220, ZA); cilindro(420, ZB); ult_za = ZA; ult_zb = ZB; }
+          return;
+        }
+
+        // ---- repintado completo ----
+        ult_za = ZA; ult_zb = ZB; ult_p = P;
+        it.fill(FONDO);
+        it.filled_rectangle(0, 0, 800, 44, C(102, 126, 234));
+        it.filled_rectangle(6, 6, 84, 32, flash == 4 ? C(67, 56, 202) : C(79, 70, 229));
+        it.print(48, 22, id(f16), BLANCO, TextAlign::CENTER, "< MENÚ");
+        it.print(102, 22, id(f20), BLANCO, TextAlign::CENTER_LEFT, "GRAFCET 9 · Prensa de pegado");
+        it.print(786, 22, id(f16), online9 ? BLANCO : C(255, 210, 210), TextAlign::CENTER_RIGHT,
+                 online9 ? "MQTT conectado" : "MQTT: sin datos");
+        // bancada
+        R(0, 362, 640, 58, C(203, 213, 225));
+        R(90, 330, 460, 32, C(71, 85, 105));
+        R(100, 60, 18, 272, C(100, 116, 139));
+        R(522, 60, 18, 272, C(100, 116, 139));
+        R(90, 52, 460, 26, C(71, 85, 105));
+        // cilindros (cuerpo fijo)
+        RB(220 - 36, 78, 72, 90, OSCURO, 3);
+        RB(420 - 36, 78, 72, 90, OSCURO, 3);
+        it.print(X(220), Y(36), id(f16), TINTA, TextAlign::CENTER, "Cilindro A");
+        it.print(X(420), Y(36), id(f16), TINTA, TextAlign::CENTER, "Cilindro B");
+        pieza();
+        cilindro(220, ZA);
+        cilindro(420, ZB);
+        // sensores
+        led(X(170), Y(92), A0, "a0", true);
+        led(X(170), Y(152), A1, "a1", true);
+        led(X(470), Y(92), B0, "b0", false);
+        led(X(470), Y(152), B1, "b1", false);
+        // etiquetas de las salidas
+        etiqueta(12, 236, "Q1 A+ baja", Q1);
+        etiqueta(12, 262, "Q3 A- sube", Q3);
+        etiqueta(450, 236, "Q2 B+ baja", Q2);
+        etiqueta(450, 262, "Q4 B- sube", Q4);
+        it.printf(16, 440, id(f20), TINTA, TextAlign::CENTER_LEFT, "Piezas pegadas: %d", id(done9));
+
+        // ---- panel derecho: mini GRAFCET con la rama doble ----
+        it.filled_rectangle(556, 44, 244, 436, BLANCO);
+        it.line(556, 44, 556, 480, C(209, 213, 219));
+        it.print(566, 58, id(f16), TINTA, TextAlign::CENTER_LEFT, "Etapas activas");
+        auto etapa = [&](int n, int cx, int cy) {
+          bool on = id(xm9) & (1 << n);
+          it.filled_rectangle(cx - 30, cy, 60, 36, on ? VERDE : BLANCO);
+          it.rectangle(cx - 30, cy, 60, 36, on ? C(21, 128, 61) : TINTA);
+          if (n == 0) it.rectangle(cx - 26, cy + 4, 52, 28, on ? BLANCO : TINTA);
+          it.printf(cx, cy + 18, id(f20), on ? BLANCO : TINTA, TextAlign::CENTER, "X%d", n);
+        };
+        const int CXm = 678, CXa = 620, CXb = 736;
+        etapa(0, CXm, 72);
+        it.line(CXm, 108, CXm, 118, TINTA);
+        it.line(CXa, 118, CXb, 118, TINTA); it.line(CXa, 121, CXb, 121, TINTA);   // doble raya: empiezan a la vez
+        it.line(CXa, 121, CXa, 130, TINTA); it.line(CXb, 121, CXb, 130, TINTA);
+        etapa(1, CXa, 130);
+        etapa(2, CXb, 130);
+        it.line(CXa, 166, CXa, 176, TINTA); it.line(CXb, 166, CXb, 176, TINTA);
+        it.line(CXa, 176, CXb, 176, TINTA); it.line(CXa, 179, CXb, 179, TINTA);   // doble raya: terminan juntas
+        it.line(CXm, 179, CXm, 190, TINTA);
+        etapa(3, CXm, 190);
+        it.print(566, 246, id(f16), TINTA, TextAlign::CENTER_LEFT, "Salidas");
+        {
+          const char *nom[4] = {"Q1 A+ baja", "Q2 B+ baja", "Q3 A- sube", "Q4 B- sube"};
+          for (int i = 0; i < 4; i++) {
+            int cx = 572 + (i % 2) * 112, cy = 270 + (i / 2) * 22;
+            bool on = id(q9) & (1 << (i + 1));
+            it.filled_circle(cx, cy, 6, on ? AZUL : C(209, 213, 219));
+            it.print(cx + 10, cy, id(f12), TINTA, TextAlign::CENTER_LEFT, nom[i]);
+          }
+        }
+        it.print(566, 326, id(f14), C(100, 116, 139), TextAlign::CENTER_LEFT, "X1 y X2 trabajan a la vez:");
+        it.print(566, 346, id(f14), C(100, 116, 139), TextAlign::CENTER_LEFT, "X3 espera a a1 y b1.");
+        it.filled_rectangle(566, 404, 132, 66, flash == 1 ? C(21, 128, 61) : VERDE);
+        it.print(632, 437, id(f20), BLANCO, TextAlign::CENTER, "MARCHA");
+        it.filled_rectangle(706, 404, 84, 66, flash == 2 ? C(183, 28, 28) : ROJO);
+        it.print(748, 437, id(f20), BLANCO, TextAlign::CENTER, "RESET");
+        if (!online9) {
+          it.filled_rectangle(120, 200, 320, 70, C(30, 41, 59));
+          it.print(280, 222, id(f20), BLANCO, TextAlign::CENTER, "Esperando al simulador…");
+          it.print(280, 250, id(f14), C(203, 213, 225), TextAlign::CENTER, "${prefijo}/ej9/estado");
+        }
+        return;
+      }
+
+      // ---------------------------------------------------------
+      //  EJERCICIO 2 · MEZCLADORA
+      // ---------------------------------------------------------
+      // =========================================================
       //  Dibujo optimizado: la pantalla entera solo se repinta
       //  cuando cambia el estado (etapas, Q, sensores, botones).
       //  El resto del tiempo solo las zonas que se mueven.
@@ -147,8 +427,7 @@ display:
       const bool Q5 = id(qmask) & (1<<5), Q6 = id(qmask) & (1<<6), Q7 = id(qmask) & (1<<7), Q8 = id(qmask) & (1<<8);
       const bool B0 = id(smask) & 1, B1 = id(smask) & 2, B2 = id(smask) & 4, STEMP = id(smask) & 8, FCENV = id(smask) & 16;
       const bool CIP = id(smask) & 32;
-      const uint32_t now = millis();
-      const bool online = id(rx_ms) != 0 && (now - id(rx_ms)) < 2500;
+      const bool online = online2;
       const int fase = (now / 30) % 24;              // desplazamiento del flujo
 
       // giro del agitador según el tiempo real (no según los fotogramas)
@@ -159,12 +438,28 @@ display:
       static float ang = 0;
       if (Q3 && online) ang += 7.0f * dt;
 
+      // Suavizado: los datos llegan a rachas por la red; en vez de saltar al
+      // valor recibido, la pantalla se acerca a él poco a poco en cada fotograma.
+      static bool ini = false;
+      static float VA = 0, VB = 0, MZ = 0, TP = 20, EN = 0, TE = 0;
+      static int xm_prev = -1;
+      static uint32_t rx_prev = 0;
+      if (!ini) { VA = id(va); VB = id(vb); MZ = id(mezcla); TP = id(temp); EN = id(envase); TE = id(t_etapa); ini = true; }
+      const float k = 1.0f - expf(-dt * 7.0f);
+      VA += (id(va) - VA) * k;  VB += (id(vb) - VB) * k;  MZ += (id(mezcla) - MZ) * k;
+      TP += (id(temp) - TP) * k; EN += (id(envase) - EN) * k;
+      // el tiempo de la etapa avanza con el reloj de la placa y se corrige con cada mensaje
+      TE += dt;
+      if (id(xm) != xm_prev) { TE = id(t_etapa); xm_prev = id(xm); }
+      else if (id(rx_ms) != rx_prev && fabsf(TE - id(t_etapa)) > 0.3f) TE = id(t_etapa);
+      rx_prev = id(rx_ms);
+
       // ¿hay que repintar todo?
-      const int bt = (id(bt_marcha).state ? 1 : 0) | (id(bt_lav).state ? 2 : 0) | (id(bt_reset).state ? 4 : 0);
+      const int bt = flash;
       static bool primero = true;
       static int ult_q = -1, ult_s = -1, ult_x = -1, ult_bt = -1;
       static bool ult_on = false;
-      const bool todo = primero || id(qmask) != ult_q || id(smask) != ult_s || id(xm) != ult_x ||
+      const bool todo = primero || nueva_pag || id(qmask) != ult_q || id(smask) != ult_s || id(xm) != ult_x ||
                         online != ult_on || bt != ult_bt;
       primero = false; ult_q = id(qmask); ult_s = id(smask); ult_x = id(xm); ult_on = online; ult_bt = bt;
 
@@ -211,8 +506,8 @@ display:
       const int TX = 170, TY = 130, TW = 200, TH = 260;     // depósito
       const int IB = TY + TH - 4;                           // fondo interior
       const float K = 240.0f;                               // píxeles por unidad de nivel
-      const float lv = id(va) + id(vb);
-      const Color MEZ = mix(PA, PG, id(mezcla));
+      const float lv = VA + VB;
+      const Color MEZ = mix(PA, PG, MZ);
 
       // ---------------- partes de la planta ----------------
       auto tuberias = [&]() {
@@ -231,13 +526,13 @@ display:
       };
 
       auto tanque = [&]() {
-        int ha = (int) (id(va) * K), hb = (int) (id(vb) * K);
+        int ha = (int) (VA * K), hb = (int) (VB * K);
         int sup = IB - ha - hb;
         if (sup < TY + 1) sup = TY + 1;
         const int fondo = TY + TH - 1;
         // vacío por encima del líquido y líquido (A abajo, B encima)
         it.filled_rectangle(TX + 1, TY + 1, TW - 2, sup - (TY + 1), INTERIOR);
-        if (hb > 0) it.filled_rectangle(TX + 1, sup, TW - 2, hb, mix(PB, PG, id(mezcla)));
+        if (hb > 0) it.filled_rectangle(TX + 1, sup, TW - 2, hb, mix(PB, PG, MZ));
         it.filled_rectangle(TX + 1, IB - ha, TW - 2, fondo - (IB - ha), ha > 0 ? MEZ : INTERIOR);
         // chorros de llenado
         if (Q1) for (int y = TY + 1 + fase % 16; y < sup; y += 16) it.filled_rectangle(216, y, 8, std::min(9, sup - y), PA);
@@ -279,17 +574,17 @@ display:
 
       auto termometro = [&]() {
         int x = 470, y0 = 150, h = 170;
-        float tf = (id(temp) - 20.0f) / 70.0f; tf = tf < 0 ? 0 : (tf > 1 ? 1 : tf);
+        float tf = (TP - 20.0f) / 70.0f; tf = tf < 0 ? 0 : (tf > 1 ? 1 : tf);
         it.filled_rectangle(x + 1, y0 + 1, 14, h - 2, FONDO);
         it.filled_rectangle(x + 4, y0 + h - (int) (h * tf), 8, (int) (h * tf), ROJO);
         it.filled_rectangle(424, y0 - 28, 108, 26, FONDO);
-        it.printf(x + 8, y0 - 14, id(f20), TINTA, TextAlign::CENTER, "%.0f °C", id(temp));
+        it.printf(x + 8, y0 - 14, id(f20), TINTA, TextAlign::CENTER, "%.0f °C", TP);
       };
 
       auto dib_envase = [&]() {
         int ex = 412, ey = 432;
         it.filled_rectangle(ex + 1, ey + 9, 34, 36, FONDO);
-        int bh = (int) (34 * id(envase));
+        int bh = (int) (34 * EN);
         if (bh > 0) it.filled_rectangle(ex + 2, ey + 44 - bh, 32, bh, PG);
       };
 
@@ -300,11 +595,11 @@ display:
         if (id(xm) & (1 << 6)) { tn = 2; tmax = 4; tt = "T2"; }
         if (id(xm) & (1 << 7)) { tn = 3; tmax = 3; tt = "T3"; }
         if (!tn) return;
-        float f = id(t_etapa) / tmax; if (f > 1) f = 1;
+        float f = TE / tmax; if (f > 1) f = 1;
         it.rectangle(566, 214, 224, 16, TINTA);
         it.filled_rectangle(567, 215, (int) (222 * f), 14, C(250, 204, 21));
         it.printf(678, 222, id(f14), TINTA, TextAlign::CENTER, "%s  %.1f / %.0f s", tt,
-                  id(t_etapa) < tmax ? id(t_etapa) : tmax, tmax);
+                  TE < tmax ? TE : tmax, tmax);
       };
 
       // =========================================================
@@ -313,13 +608,13 @@ display:
       static float ult_lv = -1, ult_mix = -1, ult_temp = -1000, ult_env = -1, ult_t = -1;
       if (!todo) {
         if (!online) return;
-        const bool liquido = fabsf(lv - ult_lv) > 0.002f || fabsf(id(mezcla) - ult_mix) > 0.01f;
+        const bool liquido = fabsf(lv - ult_lv) > 0.002f || fabsf(MZ - ult_mix) > 0.01f;
         if (Q1 || Q2 || Q5 || Q6 || Q7 || Q8) tuberias();
-        if (Q1 || Q2 || Q3 || Q4 || Q6 || Q7 || liquido) { tanque(); ult_lv = lv; ult_mix = id(mezcla); }
-        if (fabsf(id(temp) - ult_temp) >= 0.5f) { termometro(); ult_temp = id(temp); }
-        if (fabsf(id(envase) - ult_env) > 0.01f) { dib_envase(); ult_env = id(envase); }
-        if ((id(xm) & ((1 << 3) | (1 << 6) | (1 << 7))) && fabsf(id(t_etapa) - ult_t) > 0.05f) {
-          temporizador(); ult_t = id(t_etapa);
+        if (Q1 || Q2 || Q3 || Q4 || Q6 || Q7 || liquido) { tanque(); ult_lv = lv; ult_mix = MZ; }
+        if (fabsf(TP - ult_temp) >= 0.2f) { termometro(); ult_temp = TP; }
+        if (fabsf(EN - ult_env) > 0.01f) { dib_envase(); ult_env = EN; }
+        if ((id(xm) & ((1 << 3) | (1 << 6) | (1 << 7))) && fabsf(TE - ult_t) > 0.05f) {
+          temporizador(); ult_t = TE;
         }
         return;
       }
@@ -327,12 +622,14 @@ display:
       // =========================================================
       //  REPINTADO COMPLETO (al cambiar el estado)
       // =========================================================
-      ult_lv = lv; ult_mix = id(mezcla); ult_temp = id(temp); ult_env = id(envase); ult_t = id(t_etapa);
+      ult_lv = lv; ult_mix = MZ; ult_temp = TP; ult_env = EN; ult_t = TE;
       it.fill(FONDO);
 
       // cabecera
       it.filled_rectangle(0, 0, 800, 44, C(102, 126, 234));
-      it.print(14, 22, id(f20), BLANCO, TextAlign::CENTER_LEFT, "GRAFCET 2 · Mezcladora y dosificadora");
+      it.filled_rectangle(6, 6, 84, 32, flash == 4 ? C(67, 56, 202) : C(79, 70, 229));
+      it.print(48, 22, id(f16), BLANCO, TextAlign::CENTER, "< MENÚ");
+      it.print(102, 22, id(f20), BLANCO, TextAlign::CENTER_LEFT, "GRAFCET 2 · Mezcladora");
       it.print(786, 22, id(f16), online ? BLANCO : C(255, 210, 210), TextAlign::CENTER_RIGHT,
                online ? (CIP ? "MQTT conectado · LIMPIEZA CIP" : "MQTT conectado · PRODUCCIÓN") : "MQTT: sin datos");
 
@@ -406,12 +703,12 @@ display:
       }
       // botones táctiles
       {
-        Color sc = id(bt_lav).state ? C(91, 33, 182) : (CIP ? C(124, 58, 237) : C(37, 99, 235));
+        Color sc = flash == 3 ? C(91, 33, 182) : (CIP ? C(124, 58, 237) : C(37, 99, 235));
         it.filled_rectangle(566, 356, 224, 40, sc);
         it.print(678, 376, id(f16), BLANCO, TextAlign::CENTER, CIP ? "S_Lav = 1 · LIMPIEZA CIP" : "S_Lav = 0 · PRODUCCIÓN");
-        it.filled_rectangle(566, 404, 132, 66, id(bt_marcha).state ? C(21, 128, 61) : VERDE);
+        it.filled_rectangle(566, 404, 132, 66, flash == 1 ? C(21, 128, 61) : VERDE);
         it.print(632, 437, id(f20), BLANCO, TextAlign::CENTER, "MARCHA");
-        it.filled_rectangle(706, 404, 84, 66, id(bt_reset).state ? C(183, 28, 28) : ROJO);
+        it.filled_rectangle(706, 404, 84, 66, flash == 2 ? C(183, 28, 28) : ROJO);
         it.print(748, 437, id(f20), BLANCO, TextAlign::CENTER, "RESET");
       }
 
@@ -430,38 +727,27 @@ touchscreen:
     reset_pin:
       ch422g: ch422g_hub
       number: 1
-
-binary_sensor:
-  - platform: touchscreen
-    id: bt_marcha
-    x_min: 566
-    x_max: 698
-    y_min: 404
-    y_max: 470
-    on_press:
-      - mqtt.publish:
-          topic: ${prefijo}/ej2/cmd
-          payload: "M"
-  - platform: touchscreen
-    id: bt_reset
-    x_min: 706
-    x_max: 790
-    y_min: 404
-    y_max: 470
-    on_press:
-      - mqtt.publish:
-          topic: ${prefijo}/ej2/cmd
-          payload: "RESET"
-  - platform: touchscreen
-    id: bt_lav
-    x_min: 566
-    x_max: 790
-    y_min: 356
-    y_max: 396
-    on_press:
-      - mqtt.publish:
-          topic: ${prefijo}/ej2/cmd
-          payload: !lambda 'return (id(smask) & 32) ? std::string("S_Lav=0") : std::string("S_Lav=1");'
+    on_touch:
+      - lambda: |-
+          const int tx = touch.x, ty = touch.y;
+          auto en = [&](int x1, int y1, int x2, int y2) { return tx >= x1 && tx <= x2 && ty >= y1 && ty <= y2; };
+          auto pulsa = [&](int codigo) { id(bt_flash) = codigo; id(bt_ms) = millis(); };
+          auto orden = [&](const char *tema, const char *texto) { id(mqtt_cliente).publish(std::string(tema), std::string(texto)); };
+          const int pag = id(ejercicio);
+          if (pag != 2 && pag != 9) {                         // menú
+            if (en(30, 70, 390, 400)) { pulsa(10); id(ejercicio) = 2; }
+            else if (en(410, 70, 770, 400)) { pulsa(19); id(ejercicio) = 9; }
+            return;
+          }
+          if (en(0, 0, 96, 44)) { pulsa(4); id(ejercicio) = 0; return; }   // botón MENÚ
+          if (pag == 2) {
+            if (en(566, 404, 698, 470)) { pulsa(1); orden("${prefijo}/ej2/cmd", "M"); }
+            else if (en(706, 404, 790, 470)) { pulsa(2); orden("${prefijo}/ej2/cmd", "RESET"); }
+            else if (en(566, 356, 790, 396)) { pulsa(3); orden("${prefijo}/ej2/cmd", (id(smask) & 32) ? "S_Lav=0" : "S_Lav=1"); }
+          } else {
+            if (en(566, 404, 698, 470)) { pulsa(1); orden("${prefijo}/ej9/cmd", "M"); }
+            else if (en(706, 404, 790, 470)) { pulsa(2); orden("${prefijo}/ej9/cmd", "RESET"); }
+          }
 
 font:
   - file: "gfonts://Roboto"
