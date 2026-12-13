@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <title>Taller de Electricidad y Electrónica</title>
 <style>
   :root { --navy: #0e1f3a; --navy2: #17335e; --volt: #ffc83d; --ink: #1d1d1f; }
@@ -15,9 +16,8 @@
            linear-gradient(160deg, var(--navy) 0%, var(--navy2) 100%);
          background-attachment: fixed;
          display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 16px; min-height: 100vh; }
-  .logo { width: 64px; height: 64px; border-radius: 18px; background: var(--volt); color: var(--navy);
-          display: grid; place-items: center; box-shadow: 0 0 0 6px rgba(255,200,61,.18), 0 8px 30px rgba(255,200,61,.35); margin-bottom: 18px; }
-  .logo svg { width: 38px; height: 38px; fill: currentColor; }
+  .logo { width: 116px; height: 116px; margin-bottom: 20px; filter: drop-shadow(0 6px 26px rgba(255,200,61,.35)); }
+  .logo svg { width: 100%; height: 100%; display: block; }
   h1 { font-size: clamp(30px, 5vw, 46px); margin: 0; font-weight: 700; letter-spacing: -.01em; text-align: center; }
   h1 span { color: var(--volt); }
   p { color: #c5d2e6; margin: 8px 0 40px; text-align: center; }
@@ -42,7 +42,7 @@
 </style>
 </head>
 <body>
-  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="55" fill="#0b1a31" stroke="#ffc83d" stroke-width="5"/><g stroke="#ffffff" stroke-opacity=".13" stroke-width="1.2"><path d="M20 40H100M14 60H106M20 80H100M40 14V106M60 5V115M80 14V106"/></g><path d="M16 46 C26 22 36 22 46 46 S66 70 76 46 S96 22 104 40" fill="none" stroke="#2eaaff" stroke-width="5" stroke-linecap="round"/><path d="M18 92V74H38V92H58V74H78V92H98V74" fill="none" stroke="#ffc83d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
   <h1>Taller de <span>Electricidad</span> y Electrónica</h1>
   <p>Simuladores, esquemas, cálculos y prácticas</p>
   <nav class="grid" aria-label="Secciones">
