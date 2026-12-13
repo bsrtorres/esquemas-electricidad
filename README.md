@@ -6,7 +6,7 @@ Simuladores, esquemas para completar, cálculos de vivienda, automatismos, elect
 
 ## Contenido
 
-- `index.html`: portada con un botón de color por sección (Electrónica, Fichas vivienda, Automatismos, GRAFCET, ESP32, Domótica, Simuladores y Cálculos).
+- `index.html`: portada con el logotipo del osciloscopio (`logo.svg`, también icono de la pestaña) y un botón de color por sección (Electrónica, Fichas vivienda, Automatismos, GRAFCET, ESP32, Domótica, Simuladores y Cálculos).
 
 - `menu.js`: menú común de todas las páginas. Al añadir una ficha o página nueva, añadirla también aquí. El apartado Electrónica enlaza a la web de prácticas de protoboard (https://bsrtorres.github.io/electronica-basica/); si se añade una práctica allí, añadirla también aquí.
 
