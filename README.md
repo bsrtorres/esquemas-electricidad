@@ -13,9 +13,6 @@ Simuladores, esquemas para completar, cálculos de vivienda, automatismos, elect
 - `simulador.html`: simulador interactivo de los esquemas con conmutada y cruzamiento (002, 003, 005, 006, 007, 008, 010, 011 y 012) y del telerruptor (013).
 - `simulador-automatismos.html`: simulador de los automatismos 014–023 (pulsadores, contactores, temporizadores, relé térmico, finales de carrera y giro del motor). Se puede abrir un esquema concreto con `#014`, `#019`…
 - `cuadro.html`: simulador del cuadro general de mando y protección (IGA, diferencial y PIA de C1 a C5).
-- `domotica.html`: apartado Domótica, con el simulador KNX, el juego de conexionado Shelly y el ecosistema del aula.
-- `juego-shelly.html`: juego de 10 pantallas para cablear módulos Shelly. Cada pantalla se desbloquea al dar tensión con el cableado correcto; el progreso se guarda en el navegador.
-- `simulador-knx.html`: simulador para programar una instalación KNX con dos Shelly (equipos, direcciones de grupo, vínculos, descarga, monitor de telegramas y 8 prácticas). Funciona sin conexión y guarda el proyecto en el navegador.
 - `ecosistema-domotico.html`: ecosistema domótico Shelly del aula de cocina (arquitectura, mapa de cargas, esquemas de conexionado, red e IPs, escenas, automatismos y API de la web de control).
 - `calculos/`: calculadoras de circuitos de vivienda (ITC-BT-25 e ITC-BT-19), ejemplo de una toma del C2 y teoría en PDF.
 - `pdf/A4/`: esquemas 001–006 y 013 (telerruptor, con su solución) en A4 apaisado.
