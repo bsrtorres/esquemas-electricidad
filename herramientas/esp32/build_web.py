@@ -15,7 +15,7 @@ from datos import EJERCICIOS
 from grafcet_esp32 import c_expr
 from esquemas import esquemas_practica, patillaje
 
-MENU_V = "22"
+MENU_V = "23"
 CODIGO = RAIZ / "esp32" / "codigo"
 E = html.escape
 

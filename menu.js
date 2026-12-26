@@ -120,7 +120,12 @@
       {h: "5 · Pantalla táctil"},
       {t: "P1 · Panel táctil del taller con 4 botones", href: "esp32/p1.html"},
     ]},
-    {t: "Domótica", href: "ecosistema-domotico.html"},
+    {t: "Domótica", items: [
+      {t: "Toda la domótica", href: "domotica.html"},
+      {t: "Simulador KNX", href: "simulador-knx.html"},
+      {t: "Juego: conexiona Shelly", href: "juego-shelly.html"},
+      {t: "Ecosistema domótico del aula (Shelly)", href: "ecosistema-domotico.html"},
+    ]},
     {t: "Simuladores", items: [
       {t: "Todos los simuladores", href: "simuladores.html"},
       {h: "Simulador vivienda"},
